@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-190251-8b6582ce"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-194616-6d321e9d"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
 <title>Family Portrait</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0b0a"><meta name="apple-mobile-web-app-title" content="Family Portrait">
@@ -6683,7 +6683,8 @@ function p20Err(e) {
   } catch (_) {}
 }
 addEventListener('error', ev => p20Err(ev.error || ev.message));
-addEventListener('unhandledrejection', ev => { const r = ev.reason; if (r && /play\(\)|NotAllowedError|AbortError|fetch|Failed to fetch|lock/i.test(String(r && (r.message || r)))) return; p20Err(r); });
+// a refused browser request (full screen, screen lock, casting, audio autoplay) is the browser saying no, not the game breaking: stay quiet
+addEventListener('unhandledrejection', ev => { const r = ev.reason, t = String(r && (r.name + ' ' + r.message) || r); if (/permission|NotAllowed|Security|Abort|NotSupported|InvalidState|fullscreen|orientation|lock|play\(\)|fetch|network|cast|presentation|wake/i.test(t)) return; if (!(r && r.stack && /index\.html|\.html:/.test(r.stack))) return; p20Err(r); });
 
 function p6Names(heads, px, py, pw, ph) {
   const fs = Math.max(10, Math.round(ph / 14)); ctx.save(); ctx.font = `italic ${fs}px "Segoe Script","Bradley Hand","Brush Script MT","Snell Roundhand","Comic Sans MS",cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
