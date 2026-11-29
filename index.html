@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-194616-6d321e9d"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-194748-68409daa"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
 <title>Family Portrait</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0b0a"><meta name="apple-mobile-web-app-title" content="Family Portrait">
@@ -6577,8 +6577,8 @@ function devToggle() {
   DEV.on = !DEV.on;
   if (DEV.on) {
     DEV.saved = {}; for (const k in stock) if (typeof stock[k] === 'number' && !DEV_SKIP.has(k)) DEV.saved[k] = stock[k];
-    P4.seen.fill(255); sfx('loot'); devFixAll(); p19Unrip(); for (const b of builds) if (!b.done) finishBuild(b);
-    toast('GOD MODE ON · nobody can be hurt · unlimited supplies · whole map revealed · 3x walking · every vehicle fixed · buildings go up instantly and free · all designs unlocked · Ctrl+click (or Alt / Cmd) to jump anywhere · click the tide gauge to run the tide · click the logo again to turn off', 10);
+    P4.seen.fill(255); sfx('loot'); devFixAll(); p19Unrip(); p19Noon(); for (const b of builds) if (!b.done) finishBuild(b);
+    toast('GOD MODE ON · nobody can be hurt · unlimited supplies · whole map revealed · 3x walking · always midday, clock stopped · every vehicle fixed · buildings go up instantly and free · all designs unlocked · Ctrl+click (or Alt / Cmd) to jump anywhere · click the tide gauge to run the tide · click the logo again to turn off', 10);
   } else {
     if (DEV.saved) for (const k in DEV.saved) stock[k] = DEV.saved[k]; DEV.saved = null;
     toast('God mode off. Supplies are back to what you had. Anything you built or fixed stays.', 5);
@@ -6587,6 +6587,7 @@ function devToggle() {
 const devFriendly = c => c && (fam.includes(c) || (c.npc && !c.clan && !c.ghoul) || c.horse === undefined && c.rider !== undefined);
 function p19Step(dt) {
   if (!DEV.on) return;
+  p19Noon();
   if (P4.rip && fam.includes(P4.rip.c)) p19Unrip();
   for (const k in DEV.saved) if ((stock[k] || 0) < 999) stock[k] = 999;
   if (veh.fuel < 1) veh.fuel = 1;
@@ -6612,6 +6613,8 @@ function p19TideF(f) {
   const T = P18.devT, k = clamp((performance.now() - T.t0) / T.dur, 0, 1), e = k * k * (3 - 2 * k);
   return T.from + (T.to - T.from) * e;
 }
+// god mode keeps it high noon: the clock stops, the fog lifts, the night never comes
+function p19Noon() { const dl = CFG.dayMin * 60; dayT = dl * (6 / 14); if (WTH) { WTH.fog = 0; } }
 const p19Spd = c => DEV.on && fam.includes(c) ? 3 : 1;
 function devJump(x, y) {
   const c = fam[sel]; if (!c || c.state === 'dead') return;
