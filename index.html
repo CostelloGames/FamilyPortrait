@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-184320-de38381e"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="fp-version" content="20261128-190251-8b6582ce"><style>html,body{margin:0;padding:0;background:#0b0c0d;overscroll-behavior:none}</style></head><body>
 <title>Family Portrait</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c0b0a"><meta name="apple-mobile-web-app-title" content="Family Portrait">
@@ -158,7 +158,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hi
    FAMILY PORTRAIT — homestead test level
    Native frame 640x480. Fixed 2:1 isometric camera (32x16 tiles).
    ==================================================================== */
-let W = 640, VW = 532; const H = 480, VX = 108, VY = 0, VH = 405; // the view widens to the screen's shape
+let W = 640, VW = 532; const H = 480, VX = 108, VY = 0; let VH = 405; // the view widens to the screen's shape
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const $ = s => document.querySelector(s);
@@ -6651,6 +6651,40 @@ const _p19Die = die;
 die = function (c, cause) { if (DEV.on && c && fam.includes(c) && cause !== 'testing') { c.hp = Math.max(c.hp, 1); c.ripping = false; c.torn = null; if (c.state === 'down') { c.state = 'ok'; c.pose = 'stand'; } return; } return _p19Die(c, cause); };
 function p19Unrip() { if (P4.rip) { const c = P4.rip.c; if (c) { c.ripping = false; c.torn = null; } P4.rip = null; } }
 
+/* ====================================================================
+   PATCH 20 — PHONES. On a phone or in the installed app the world is drawn
+   20% closer, the game runs at a steady 30 frames a second instead of
+   chasing 60, and trees off screen are never looked at.
+   ==================================================================== */
+const P20 = { mobile: null, tb: null, tn: -1, tT: 0 };
+function p20Mobile() { if (P20.mobile === null) { try { P20.mobile = matchMedia('(pointer:coarse)').matches || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; } catch (e) { P20.mobile = false; } } return P20.mobile; }
+function p20Zoom() { return p20Mobile() ? 1.2 : 1; }
+// trees, bucketed by screen position so a frame only touches the ones near the camera
+function p20Trees(vx0, vy0, vx1, vy1) {
+  const now = performance.now();
+  if (!P20.tb || trees.length !== P20.tn || now - P20.tT > 3000) {
+    P20.tn = trees.length; P20.tT = now; const B = new Map();
+    for (const t of trees) { const sx = (t.x - t.y) * 16, sy = (t.x + t.y) * 8 - 672, k = (Math.floor(sx / 256) + 512) * 4096 + Math.floor(sy / 256) + 2048; let a = B.get(k); if (!a) B.set(k, a = []); a.push(t); }
+    P20.tb = B;
+  }
+  const out = [], bx0 = Math.floor((vx0 - 90) / 256), bx1 = Math.floor((vx1 + 40) / 256), by0 = Math.floor((vy0 - 30) / 256), by1 = Math.floor((vy1 + 230) / 256);
+  for (let bx = bx0; bx <= bx1; bx++) for (let by = by0; by <= by1; by++) { const a = P20.tb.get((bx + 512) * 4096 + by + 2048); if (a) for (const t of a) out.push(t); }
+  return out;
+}
+// if something breaks, say so on screen (a phone has no developer console): one line, tap to dismiss
+const P20E = { seen: new Set() };
+function p20Err(e) {
+  try {
+    const msg = String(e && (e.message || e)).slice(0, 160), at = String(e && e.stack || '').split('\n').slice(1, 3).map(s => s.trim().replace(/^at /, '')).join(' · ').replace(/file:\/\/\/[^ )]*|https?:\/\/[^ )]*/g, '').slice(0, 160);
+    if (P20E.seen.has(msg)) return; P20E.seen.add(msg);
+    let d = document.getElementById('p20err');
+    if (!d) { d = document.createElement('div'); d.id = 'p20err'; d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1e14;color:#fff;font:12px/1.35 monospace;padding:8px 10px;border:2px solid #e0861f;white-space:pre-wrap'; d.onclick = () => d.remove(); document.body.appendChild(d); }
+    d.textContent = `Something broke. Screenshot this for Claude, then tap to close.\n${msg}\n${at}` + (d.dataset.more ? '' : '');
+  } catch (_) {}
+}
+addEventListener('error', ev => p20Err(ev.error || ev.message));
+addEventListener('unhandledrejection', ev => { const r = ev.reason; if (r && /play\(\)|NotAllowedError|AbortError|fetch|Failed to fetch|lock/i.test(String(r && (r.message || r)))) return; p20Err(r); });
+
 function p6Names(heads, px, py, pw, ph) {
   const fs = Math.max(10, Math.round(ph / 14)); ctx.save(); ctx.font = `italic ${fs}px "Segoe Script","Bradley Hand","Brush Script MT","Snell Roundhand","Comic Sans MS",cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   heads.forEach((h, i) => { const x = px + h.x * pw, y = py + h.y * ph - 3; ctx.save(); ctx.translate(x, y); ctx.rotate((hash(i, 4, 11) - .5) * .18); ctx.fillStyle = 'rgba(20,12,6,.55)'; ctx.fillText(h.name, 1, 1); ctx.fillStyle = '#f6f0e0'; ctx.fillText(h.name, 0, 0); ctx.restore(); });
@@ -8161,7 +8195,7 @@ function groupStep(c, dt) {
 }
 // ---- build & fence tools ----
 let tool = null; // { kind: 'build', D, x, y, ok } | { kind: 'fence', pts: [], tiles: [] }
-function worldTileAt(p) { const wx = p[0] - VX - VW / 2 + cam.x, wy = p[1] - VY - VH / 2 + cam.y; const [tx, ty] = unproj(wx, wy); return [Math.floor(tx), Math.floor(ty)]; }
+function worldTileAt(p) { const wx = (p[0] - VX) / p20Zoom() - VW / 2 / p20Zoom() + cam.x, wy = (p[1] - VY) / p20Zoom() - VH / 2 / p20Zoom() + cam.y; const [tx, ty] = unproj(wx, wy); return [Math.floor(tx), Math.floor(ty)]; }
 function openBuildMenu() {
   paused = true; const L = $('#buildList'); L.innerHTML = '';
   { const h = document.createElement('p'); h.textContent = `In the stores: ${stock.wood} wood, ${stock.scrap} scrap. You can place a blueprint before you have everything; builders gather what's missing.`; L.append(h); }
@@ -8363,7 +8397,7 @@ function drawItems(vx0, vy0, vx1, vy1) {
   const vis = bb => bb[2] > vx0 && bb[0] < vx1 && bb[3] > vy0 && bb[1] < vy1;
   const cut = insideCabin(fam[sel]) || !!(cine && cine.inside); const ibx = insideBuild(fam[sel]);
   for (const p of props) { if (p.inside && !(p.inside === true ? cut : (ibx && ibx.id === p.inside))) continue; if (vis(p.bb)) items.push(p); }
-  for (const t of trees) { const sx = (t.x - t.y) * 16, sy = (t.x + t.y) * 8 - 672; if (sx + 80 <= vx0 || sx - 30 >= vx1 || sy + 20 <= vy0 || sy - 220 >= vy1) continue; const s = spr.trees[t.v]; const bb = [sx - 30, sy - s.ay - 2, sx + 80, sy + 20]; if (vis(bb)) items.push({ kind: 'pt', x: t.x, y: t.y, bb, t, draw: drawTree }); }
+  for (const t of p20Trees(vx0, vy0, vx1, vy1)) { const sx = (t.x - t.y) * 16, sy = (t.x + t.y) * 8 - 672; if (sx + 80 <= vx0 || sx - 30 >= vx1 || sy + 20 <= vy0 || sy - 220 >= vy1) continue; const s = spr.trees[t.v]; const bb = [sx - 30, sy - s.ay - 2, sx + 80, sy + 20]; if (vis(bb)) items.push({ kind: 'pt', x: t.x, y: t.y, bb, t, draw: drawTree }); }
   for (const p of plots) for (const [x, y] of plotTiles(p)) { const [sx, sy] = proj(x + .5, y + .5); const bb = [sx - 14, sy - 20, sx + 14, sy + 6]; if (vis(bb)) items.push({ kind: 'pt', x: x + .5, y: y + .5, bb, p, draw: drawCrop }); }
   for (const c of fam) { if (c.carriedBy || c.buried || c.inVeh || c.p11 || c.state === 'captive') continue; const [sx, sy] = proj(c.x, c.y); const bb = [sx - FX, sy - FY, sx + FX, sy + 4]; if (vis(bb)) items.push({ kind: 'pt', x: c.x, y: c.y, bb, e: c, draw: drawEnt }); }
   for (const g of ghouls) { const [sx, sy] = proj(g.x, g.y); const bb = [sx - FX, sy - FY, sx + FX, sy + 4]; if (vis(bb)) items.push({ kind: 'pt', x: g.x, y: g.y, bb, e: g, draw: drawEnt }); }
@@ -8771,6 +8805,7 @@ function drawCursor() {
   if (Math.hypot(TRUCK.cx - c.x, TRUCK.cy - c.y) < 3.2) { const [tx, ty] = proj(TRUCK.cx, TRUCK.cy); T(truck.done ? 'TRUCK · RUNNING' : `TRUCK · ${Math.floor(truck.prog * 100)}% REPAIRED`, tx, ty - 44, '#e7dec9', { align: 'center', sh: '#0c0b0a' }); }
 }
 function render(dt) {
+  VW = W - VX; VH = 405; const ZM_ = p20Zoom(), VW0_ = VW, VH0_ = VH; if (ZM_ !== 1) { VW = Math.round(VW0_ / ZM_); VH = Math.round(VH0_ / ZM_); }   // phones: draw the world smaller, then blow it up
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.beginPath(); ctx.rect(VX, VY, VW, VH); ctx.clip();
   const ox = Math.round(VX + VW / 2 - cam.x), oy = Math.round(VY + VH / 2 - cam.y); ctx.translate(ox, oy);
@@ -8791,6 +8826,7 @@ function render(dt) {
   if (WTH.flash > .01) { ctx.fillStyle = `rgba(232,236,255,${(WTH.flash * .55).toFixed(3)})`; ctx.fillRect(VX, VY, VW, VH); }
   if (!P11.in) { drawDarkness(); p6Glow(); } if (!cine && !P5.mom && !P11.in) { p4Fog(); p4InsideView(); } if (!cine && !P11.in) p5Bubbles(); if (!cine) p11Prompt(); const dusk = 0;
   if (dusk > 0) { ctx.fillStyle = `rgba(8,10,20,${dusk.toFixed(3)})`; ctx.fillRect(VX, VY, VW, VH); const [fx, fy] = proj(FIRE.x, FIRE.y); const px = fx - cam.x + VX + VW / 2, py = fy - cam.y + VH / 2; const g = ctx.createRadialGradient(px, py - 6, 2, px, py - 6, 70); g.addColorStop(0, `rgba(240,140,50,${(dusk * .45).toFixed(3)})`); g.addColorStop(1, 'rgba(240,140,50,0)'); ctx.fillStyle = g; ctx.fillRect(VX, VY, VW, VH); }
+  if (ZM_ !== 1) { const sw = VW, sh = VH; VW = VW0_; VH = VH0_; ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, VX, VY, sw, sh, VX, VY, VW, VH); }
   // toasts
   drawHelpBar(dt); drawTouchUI();
   if (!cine && !P5.mom && !P8.on) toasts.forEach((t, i) => { const a = clamp(t.t / .4, 0, 1) * clamp((t.max - t.t) / .2 + .2, 0, 1); ctx.globalAlpha = a; const w = textW(t.msg) + 16; const x = VX + VW / 2 - w / 2, y = 20 + i * 16; ctx.fillStyle = 'rgba(14,13,12,.82)'; ctx.fillRect(x, y, w, 13); ctx.fillStyle = '#e0861f'; ctx.fillRect(x, y, 2, 13); T(t.msg, VX + VW / 2, y + 2, '#e7dec9', { align: 'center' }); ctx.globalAlpha = 1; });
@@ -8858,15 +8894,15 @@ let freeAll = false; const ctrlC = () => freeAll ? null : fam[sel];
 function releaseAll() { const c = fam[sel]; if (c && c.job && !c.job.tiles) c.job = null; if (c) { c.moveTo = null; if (c.inVeh && veh.driver === c) exitVeh(); } for (const f of fam) f.moveTo = null; groupSel.clear(); scoutId = null; groupMode = false; tool = null; freeAll = true; toast('Everyone is on their own now · arrow keys or WASD move the view · 1–9 or a click takes control again', 6); }
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointermove', e => { const p = toNative(e); if (tool) toolHover(p); if (dragBox) { dragBox.x1 = p[0]; dragBox.y1 = p[1]; } });
-addEventListener('pointerup', e => { if (!dragBox) return; const b = dragBox; dragBox = null; const p = [b.x1, b.y1]; if (Math.abs(b.x1 - b.x0) < 6 && Math.abs(b.y1 - b.y0) < 6) { if (b.shift) { const i = pickAt(p); if (i >= 0 && i !== sel) { if (groupSel.has(i)) groupSel.delete(i); else groupSel.add(i); } } else tapSelect(p, e); return; } const xa = Math.min(b.x0, b.x1), xb = Math.max(b.x0, b.x1), ya = Math.min(b.y0, b.y1), yb = Math.max(b.y0, b.y1); if (!b.shift) groupSel.clear(); fam.forEach((c, i) => { if (c.state !== 'ok' || c.carriedBy) return; const [sx, sy] = proj(c.x, c.y); const X = sx - cam.x + VX + VW / 2, Y = sy - 11 - cam.y + VY + VH / 2; if (X >= xa && X <= xb && Y >= ya && Y <= yb && i !== sel) groupSel.add(i); }); if (groupSel.size) toast(`${groupSel.size} following ${who(fam[sel])} · R changes formation · right-click to send them`); });
-function pickAt(p) { const wx = p[0] - VX - VW / 2 + cam.x, wy = p[1] - VY - VH / 2 + cam.y; let best = -1, bd = 14; fam.forEach((c, i) => { const [sx, sy] = proj(c.x, c.y); const d = Math.hypot(sx - wx, sy - 11 - wy); if (d < bd) { bd = d; best = i; } }); return best; }
+addEventListener('pointerup', e => { if (!dragBox) return; const b = dragBox; dragBox = null; const p = [b.x1, b.y1]; if (Math.abs(b.x1 - b.x0) < 6 && Math.abs(b.y1 - b.y0) < 6) { if (b.shift) { const i = pickAt(p); if (i >= 0 && i !== sel) { if (groupSel.has(i)) groupSel.delete(i); else groupSel.add(i); } } else tapSelect(p, e); return; } const xa = Math.min(b.x0, b.x1), xb = Math.max(b.x0, b.x1), ya = Math.min(b.y0, b.y1), yb = Math.max(b.y0, b.y1); if (!b.shift) groupSel.clear(); fam.forEach((c, i) => { if (c.state !== 'ok' || c.carriedBy) return; const [sx, sy] = proj(c.x, c.y); const Zm = p20Zoom(), X = VX + (sx - cam.x) * Zm + VW / 2, Y = VY + (sy - 11 - cam.y) * Zm + VH / 2; if (X >= xa && X <= xb && Y >= ya && Y <= yb && i !== sel) groupSel.add(i); }); if (groupSel.size) toast(`${groupSel.size} following ${who(fam[sel])} · R changes formation · right-click to send them`); });
+function pickAt(p) { const wx = (p[0] - VX) / p20Zoom() - VW / 2 / p20Zoom() + cam.x, wy = (p[1] - VY) / p20Zoom() - VH / 2 / p20Zoom() + cam.y; let best = -1, bd = 14; fam.forEach((c, i) => { const [sx, sy] = proj(c.x, c.y); const d = Math.hypot(sx - wx, sy - 11 - wy); if (d < bd) { bd = d; best = i; } }); return best; }
 cv.addEventListener('pointermove', e => {
   if (!joy.on || e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), R = 50;
   if (d > 6) joy.moved = true; if (d > R) { dx = dx / d * R; dy = dy / d * R; } joy.dx = d > 6 ? dx / R : 0; joy.dy = d > 6 ? dy / R : 0; $('#joy').firstChild.style.transform = `translate(${dx}px,${dy}px)`;
 });
 const endJoy = e => { if (e.pointerId !== joy.id) return; if (!joy.moved && performance.now() - joy.t0 < 300) tapSelect(toNative(e), e); joy.on = false; joy.dx = joy.dy = 0; joy.id = null; $('#joy').style.display = 'none'; };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
-function tapSelect(p, ev) { const wx = p[0] - VX - VW / 2 + cam.x, wy = p[1] - VY - VH / 2 + cam.y; let best = -1, bd = 14; fam.forEach((c, i) => { const [sx, sy] = proj(c.x, c.y); const d = Math.hypot(sx - wx, sy - 11 - wy); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === sel) { p4SelfMenu(ev); return; } const o = fam[best]; if (p4Mark(o) && fam[sel].state === 'ok' && o.state === 'ok') { showActMenu(ev, [[`Talk to ${who(o)}`, () => goDo(fam[sel], o.x, o.y, 1.4, cc => p4Talk(cc, o), `walking over to ${who(o)}`)], [`Switch to ${who(o)}`, () => select(best)]], who(o)); return; } select(best); closeActMenu(); return; } openActMenu(p, wx, wy, ev); }
+function tapSelect(p, ev) { const wx = (p[0] - VX) / p20Zoom() - VW / 2 / p20Zoom() + cam.x, wy = (p[1] - VY) / p20Zoom() - VH / 2 / p20Zoom() + cam.y; let best = -1, bd = 14; fam.forEach((c, i) => { const [sx, sy] = proj(c.x, c.y); const d = Math.hypot(sx - wx, sy - 11 - wy); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === sel) { p4SelfMenu(ev); return; } const o = fam[best]; if (p4Mark(o) && fam[sel].state === 'ok' && o.state === 'ok') { showActMenu(ev, [[`Talk to ${who(o)}`, () => goDo(fam[sel], o.x, o.y, 1.4, cc => p4Talk(cc, o), `walking over to ${who(o)}`)], [`Switch to ${who(o)}`, () => select(best)]], who(o)); return; } select(best); closeActMenu(); return; } openActMenu(p, wx, wy, ev); }
 /* ---- click anything: a menu of what the selected person can do with it ---- */
 const PRUITT_INSPECT = [
   { x: 47.4, y: -18.9, r: 2.6, name: 'RVs', txt: 'Three RVs dragged home off the highway, tires flat. One still has a family\'s stickers on the back: national parks, an honor-roll kid. The doors are padlocked from the outside.' },
@@ -9103,7 +9139,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveW
    ==================================================================== */
 let last = performance.now();
 let loopErr = 0;
-function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000); last = now; saveT += dt; if (saveT > 5) { saveT = 0; try { saveWorld(); } catch (e) {} } try { if (cine2) { cine2Step(dt); if (cine2) { drawCine2(); return; } } p5MomTick(dt); if (!paused) { update(P5.mom ? dt * .4 : dt); if (P4.sleep) for (let k = 0; k < 7 && P4.sleep; k++) update(.1); } p4Cam(); p5MomCam(); p8Cam(); if (cine && !paused) cineUpdate(dt); render(dt); if (!cine) { p8Draw(); p5MomDraw(); p4Overlay(); } if (cine) drawCineOverlay(); else if (shoot) drawShootOverlay(); if (cine2Fade > 0) { cine2Fade -= dt; ctx.fillStyle = `rgba(0,0,0,${clamp(cine2Fade / 1.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); } } catch (e) { if (loopErr++ < 5) console.error(e); } }
+function loop(now) { requestAnimationFrame(loop); if (p20Mobile() && now - last < 30) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; saveT += dt; if (saveT > 5) { saveT = 0; try { saveWorld(); } catch (e) {} } try { if (cine2) { cine2Step(dt); if (cine2) { drawCine2(); return; } } p5MomTick(dt); if (!paused) { update(P5.mom ? dt * .4 : dt); if (P4.sleep) for (let k = 0; k < 7 && P4.sleep; k++) update(.1); } p4Cam(); p5MomCam(); p8Cam(); if (cine && !paused) cineUpdate(dt); render(dt); if (!cine) { p8Draw(); p5MomDraw(); p4Overlay(); } if (cine) drawCineOverlay(); else if (shoot) drawShootOverlay(); if (cine2Fade > 0) { cine2Fade -= dt; ctx.fillStyle = `rgba(0,0,0,${clamp(cine2Fade / 1.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); } } catch (e) { if (loopErr++ < 5) console.error(e); p20Err(e); } }
 async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load(F8), document.fonts.load('24px "IM Fell English SC"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   await new Promise(r => setTimeout(r, 20));
