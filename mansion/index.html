@@ -18283,7 +18283,7 @@ const P50_ARTTALK = [
 // only in a blackout indoors; with the lights on the beam is drawn plainly, as before
 function p50Haze() {
   const c = P24.team[0], r = P40.room; if (!c || !r || !P26.mode || typeof P44 === 'undefined' || !P44.dark || !c.on || P50.haze === false) return;
-  const l = { x: c.x, y: c.y, z: 12 + (c.z || 0) * P24.TX * .866, ang: c.ang, sp: .5, R: 11 };
+  const l = { x: c.x, y: c.y, z: 12 + (c.z || 0) * P24.TX * .866, ang: c.ang, sp: P50.hazeSp || .5, R: P50.hazeR || 11 };
   const M = P26.M, TZ = P24.TX * .866, [sx, sy0] = p24S(c.x, c.y), sy = sy0 - l.z, t = P24.t || 0;
   const dx = Math.cos(l.ang) * P24.TX, dy = Math.sin(l.ang) * P24.TY, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, L = l.R * P24.TX * .5;
   const [ax, ay] = p24S(P26.hx + r.x0 * M, P26.hy + r.y0 * M), [bx, by] = p24S(P26.hx + r.x1 * M, P26.hy + r.y1 * M), top = ay - (p31fz(r.lvl) + P50.FH) * M * TZ, bot = by - p31fz(r.lvl) * M * TZ;
@@ -18305,7 +18305,7 @@ function p50Haze() {
   // dust: specks that hang in the room's air (each in its own fixed spot, turning slowly where it is); the beam doesn't carry
   // them, it finds them: sweep the light and different ones catch it and glitter, the rest stay in the dark
   ctx.globalCompositeOperation = 'source-over';
-  const X0 = (c.x - P26.hx) / M, Y0 = (c.y - P26.hy) / M, f = p31fz(r.lvl), LZ = (c.zm || f) + 12 / TZ / M + .45, Rm = Math.min(9, l.R / M * .75), ca = Math.cos(l.ang), sa = Math.sin(l.ang), cs = Math.cos(l.sp * .9), C = .55;
+  const X0 = (c.x - P26.hx) / M, Y0 = (c.y - P26.hy) / M, f = p31fz(r.lvl), LZ = (c.zm || f) + 12 / TZ / M + .45, Rm = Math.min(P50.hazeRm || 9, l.R / M * .75), ca = Math.cos(l.ang), sa = Math.sin(l.ang), cs = Math.cos(l.sp * .9), C = .55;
   if (typeof p63Near === 'function') p63Near(X0, Y0, Rm, r.lvl);
   const LB = { X: X0, Y: Y0, Z: LZ, who: c, beam: true }, hsh = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
   for (let i = Math.floor((X0 - Rm) / C); i <= Math.ceil((X0 + Rm) / C); i++) for (let j = Math.floor((Y0 - Rm) / C); j <= Math.ceil((Y0 + Rm) / C); j++) for (let k = 0; k < 2; k++) {
@@ -18373,6 +18373,7 @@ function p50Doors() {
   for (const g of p50Gaps(r)) {
     const X = g.side === 'L' ? r.x0 : g.side === 'R' ? r.x1 : g.m, Y = g.side === 'B' ? r.y1 : g.m, [sx, sy0] = p24S(P26.hx + X * M, P26.hy + Y * M), sy = sy0 - (f + (g.side === 'B' ? 0 : .9)) * M * TZ;
     const pulse = .65 + .35 * Math.sin(t * 3), dx = g.side === 'L' ? -1 : g.side === 'R' ? 1 : 0, dy = g.side === 'B' ? 1 : 0, ax = sx - dx * 9, ay = sy - dy * 9;   // just inside the room's edge, pointing out through the doorway
+    if (typeof p65Sign === 'function') { p65Sign(g.to, ax, ay, g.side); continue; }   // a crisp sign over the doorway (drawn on top of the picture, not into it)
     ctx.fillStyle = `rgba(255,214,140,${(.85 * pulse).toFixed(3)})`; ctx.beginPath();
     if (dx) { ctx.moveTo(ax + dx * 5, ay); ctx.lineTo(ax, ay - 4); ctx.lineTo(ax, ay + 4); } else { ctx.moveTo(ax, ay + 5); ctx.lineTo(ax - 4, ay); ctx.lineTo(ax + 4, ay); }
     ctx.closePath(); ctx.fill();
@@ -20478,7 +20479,7 @@ const P56_DOORS = [{ X: 26, Y: 44.3, lab: 'FRONT DOOR', zones: ['ter', 'str'] },
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const D of P56_DOORS) { if (!D.zones.includes(z.id)) continue; const [sx, sy0] = p24S(P26.hx + D.X * M, P26.hy + D.Y * M), sy = sy0 - (D.low ? 1.4 : p31fz(1) + 3.2) * M * TZ, bob = Math.round(Math.sin(t * 3) * 2);
     ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(sx, sy0 - 1.6 * M * TZ, 0, sx, sy0 - 1.6 * M * TZ, 2.6 * M * P24.TX); g.addColorStop(0, 'rgba(255,200,120,.35)'); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 3 * M * P24.TX, sy0 - 4.5 * M * TZ, 6 * M * P24.TX, 6 * M * TZ); ctx.globalCompositeOperation = 'source-over';
-    const ax = Math.round(sx), ay = Math.round(sy + bob); ctx.fillStyle = '#16130f'; ctx.fillRect(ax - 5, ay - 6, 11, 8); ctx.fillStyle = '#ffd36a'; for (let i = 0; i < 4; i++) ctx.fillRect(ax - 3 + i, ay - 4 + i, 7 - 2 * i, 1);
+    const ax = Math.round(sx), ay = Math.round(sy + bob); if (typeof p65Sign === 'function') { p65Sign(D.lab.replace(/\b\w/g, m => m) , ax, Math.round(sy), 'D'); continue; } ctx.fillStyle = '#16130f'; ctx.fillRect(ax - 5, ay - 6, 11, 8); ctx.fillStyle = '#ffd36a'; for (let i = 0; i < 4; i++) ctx.fillRect(ax - 3 + i, ay - 4 + i, 7 - 2 * i, 1);
     ctx.font = '7px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(16,14,20,.75)'; const w = ctx.measureText(D.lab).width; ctx.fillRect(ax - w / 2 - 2, ay - 15, w + 4, 8); ctx.fillStyle = '#ffe9b0'; ctx.fillText(D.lab, ax, ay - 9); }
   ctx.restore(); } catch (e) {} return r; }; })();
 
@@ -20811,6 +20812,78 @@ function p63Size(p) { if (p.__ws) return p.__ws; let z = 1; try { const img = ty
       for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (D[(y * img.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (x1 > 0) z = Math.max(.7, Math.min(2.2, Math.sqrt((x1 - x0 + 1) * (y1 - y0 + 1) / 260))); } } catch (e) {}
   p.__ws = z; return z; }
+
+/* ---- p64: the dust test ground (dev) ----
+   A button in the dev panel. You're put in the Grand Foyer (the biggest room) in the dark with your flashlight on (a bit
+   wider and longer than usual) and you're free to walk anywhere and point it anywhere. Everyone else steps out, and eight
+   guests of all sizes walk set routes at different speeds, spread over the whole room: two across the bottom, two up and
+   down the sides, a pair that meets in the middle, and an X at the top.
+   Press the button again to put everything back. */
+const P64 = { on: false, room: 'foy', w: [], hid: [], keep: null };
+const P64_R = [   // [route in room units (the Grand Foyer: X 16–36, Y 0–44), speed (tiles/s), size pick, label]
+  [[[18.5, 35], [33.5, 35]], .8, 'small', 'small · stroll'], [[[33.5, 31], [18.5, 31]], 4.2, 'big', 'big · run'],
+  [[[18, 9], [18, 37]], 2.6, 'mid', 'medium · jog'], [[[34, 37], [34, 9]], 1.0, 'big', 'big · slow'],
+  [[[21, 23], [31, 23]], 2.0, 'mid', 'cross ↔'], [[[26, 18], [26, 28]], 2.0, 'small', 'cross ↕'],
+  [[[19.5, 9.5], [32.5, 16]], 2.2, 'big', 'X big'], [[[32.5, 9.5], [19.5, 16]], 2.2, 'small', 'X small']];
+function p64H(X, Y) { return [P26.hx + X * P26.M, P26.hy + Y * P26.M]; }
+function p64Start() { if (P64.on || !P35.on) return; P64.dark = true; if (typeof P28 !== 'undefined' && P28.seq) { P64.wait = true; setTimeout(p64Start, 400); return; } P64.wait = false; P64.on = true; const c = P24.team[0], all = P31.guests.filter(g => !g.dead && !g.gone), M = P26.M;
+  try { if (typeof P62 !== 'undefined') { for (const e of P62.parked) if (!P31.guests.includes(e)) P31.guests.push(e); P62.parked.clear(); } } catch (e) {}
+  const bySize = all.filter(g => g.def).sort((a, b) => p63Size(a) - p63Size(b)), n = bySize.length, used = new Set();
+  const take = (k) => { const L = k === 'small' ? bySize : k === 'big' ? bySize.slice().reverse() : bySize.slice(Math.floor(n * .35)).concat(bySize.slice(0, Math.floor(n * .35))); return L.find(g => !used.has(g)); };
+  P64.keep = { c: [c.x, c.y, c.lvl, c.on, c.ang], P50: [P50.hazeSp, P50.hazeR, P50.hazeRm], fast: typeof P61G !== 'undefined' ? P61G.fast : false };
+  if (typeof P61G !== 'undefined') { P61G.fast = false; P61G.was = true; try { p61Gfx(); } catch (e) {} } P50.haze = undefined;   // the dust is part of the full graphics: on for the test, even on a phone
+  for (const [route, sp, k, lab] of P64_R) { const g = take(k); if (!g) continue; used.add(g); P64.w.push({ g, route, sp, lab, i: 1, keep: [g.x, g.y, g.lvl, g.sp, g.hid, g.goal], stuck: 0, lx: 0, ly: 0 }); const [x, y] = p64H(...route[0]); g.x = x; g.y = y; g.lvl = 1; g.zm = p31fz(1); g.hid = false; }
+  for (const g of all) if (!used.has(g) && !g.hid) { P64.hid.push(g); g.hid = true; }
+  [c.x, c.y] = p64H(26, 39.5); c.lvl = 1; c.zm = p31fz(1); c.goal = null; c.on = true; c.ang = -Math.PI / 2; P50.hazeSp = .8; P50.hazeR = 22; P50.hazeRm = 14; P24.lock = false;
+  p64Btn(); }
+function p64Stop() { if (!P64.on) return; P64.on = false; const c = P24.team[0], K = P64.keep;
+  for (const w of P64.w) { const [x, y, lvl, sp, hid] = w.keep; Object.assign(w.g, { x, y, lvl, sp, hid, goal: null, zm: p31fz(lvl || 1) }); } for (const g of P64.hid) g.hid = false; P64.w = []; P64.hid = [];
+  if (K) { [c.x, c.y, c.lvl, c.on, c.ang] = K.c; [P50.hazeSp, P50.hazeR, P50.hazeRm] = K.P50; } if (K && typeof P61G !== 'undefined') { P61G.fast = K.fast; try { p61Gfx(); } catch (e) {} } P44.dark = false; p64Btn(); }
+function p64Tick() { requestAnimationFrame(p64Tick); if (!P64.on) return; try { P44.dark = P64.dark !== false; P50.haze = undefined; if (typeof P61G !== 'undefined') P61G.fast = false; const c = P24.team[0]; const M = P26.M;
+    if (typeof P28 !== 'undefined' && P28.seq) P28.seq = null; P24.lock = false;   // no scenes during the test: you can always walk
+    
+    P64.w.forEach((w, k) => { const g = w.g, [tx, ty] = p64H(...w.route[w.i]); g.hid = false; g.sp = w.sp; g.hostile = false; g.sleep = false; g.dance = false;
+      const d = Math.hypot(tx - g.x, ty - g.y); if (d < .18) { w.i = (w.i + 1) % w.route.length; w.stuck = 0; }
+      g.goal = [tx, ty]; const moved = Math.hypot(g.x - w.lx, g.y - w.ly); w.lx = g.x; w.ly = g.y; w.stuck = moved < .002 ? w.stuck + 1 : 0;
+      if (w.stuck > 90) { [g.x, g.y] = [tx, ty]; w.stuck = 0; }   // stuck on something: hop to the next point
+    });
+  } catch (e) { if (!P64.e) { P64.e = 1; console.warn('p64', e); } } }
+requestAnimationFrame(p64Tick);
+function p64Btn() { const box = document.getElementById('bsbDbg'); if (!box) return setTimeout(p64Btn, 500); let b = box.querySelector('.p64b');
+  if (!b) { b = document.createElement('button'); b.className = 'p64b'; b.style.cssText = 'display:block;width:100%;margin:4px 0;padding:5px 8px;border-radius:5px;border:1px solid #6a5a3e;background:#2a2218;color:#ffe9b0;font:11px ui-monospace,Menlo,monospace;cursor:pointer;text-align:left';
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (P64.on) p64Stop(); else if (typeof P35 !== 'undefined' && P35.on) p64Start(); else { b.textContent = '◌ Dust test ground — start the party first'; } }); if (P64.wait) b.textContent = '◌ Dust test ground — waiting for the scene to finish…'; box.insertBefore(b, box.lastChild); }
+  b.textContent = P64.on ? '■ Dust test ground: ON (tap to leave)' : '◌ Dust test ground (dev)'; }
+p64Btn();
+
+// L: lights off / on (the dust only shows with the lights off, in your flashlight)
+addEventListener('keydown', (e) => { if (!P64.on || e.repeat || (e.key || '').toLowerCase() !== 'l') return; if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); P64.dark = !P64.dark; P44.dark = P64.dark; try { toast(P64.dark ? 'Lights off' : 'Lights on', 1.2); } catch (x) {} }, true);
+
+/* ---- p65: room signs you can read ----
+   The doorway labels ("Bar", "Dining Hall", "Front door"…) used to be tiny pixel text drawn into the picture and then blown
+   up with the zoom, which smeared them. Now each one is a small sign drawn on top, at the screen's own sharpness, the same
+   size whatever the zoom: a dark plaque with a brass edge and an arrow pointing out through the doorway. Nothing in the
+   room can cover them, so the Dining Hall sign no longer hides under the stairs. */
+const P65 = { list: [], els: new Map() };
+function p65Sign(text, x, y, side) { P65.list.push({ text, x, y, side }); }
+(function () { const st = document.createElement('style'); st.textContent = `
+  .p65s{position:fixed;z-index:2147482000;pointer-events:none;white-space:nowrap;font:600 13px/1 "Trebuchet MS","Segoe UI",system-ui,sans-serif;letter-spacing:.04em;color:#f6e6bc;
+    background:linear-gradient(#2a2118,#17120d);border:1px solid #b8913c;border-radius:4px;padding:4px 8px 5px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,170,.18);text-shadow:0 1px 0 #000}
+  .p65s i{font-style:normal;color:#ffcf6a;margin:0 4px}
+  body.p59touch .p65s{font-size:12px;padding:3px 7px 4px}`; document.head.appendChild(st); })();
+function p65Flush() { const L = P65.list; P65.list = []; const seen = new Set(), cv = ctx.canvas, rc = cv.getBoundingClientRect(), z = P24.zv;
+  for (const s of L) { const key = s.text + '|' + s.side; if (seen.has(key)) continue; seen.add(key);
+    let el = P65.els.get(key); if (!el) { el = document.createElement('div'); el.className = 'p65s'; const a = s.side === 'L' ? '◀' : s.side === 'R' ? '▶' : s.side === 'B' ? '▼' : '▼';
+      el.innerHTML = s.side === 'L' ? `<i>${a}</i>${s.text}` : s.side === 'R' ? `${s.text}<i>${a}</i>` : `${s.text}<i>${a}</i>`; document.body.appendChild(el); P65.els.set(key, el); }
+    let sx = s.x, sy = s.y; if (z && z.z > 1.01) { sx = (sx - z.x0) * z.z; sy = (sy - z.y0) * z.z; }
+    const px = rc.left + sx / cv.width * rc.width, py = rc.top + sy / cv.height * rc.height;
+    el.style.left = px + 'px'; el.style.top = py + 'px';
+    el.style.transform = s.side === 'L' ? 'translate(0,-50%)' : s.side === 'R' ? 'translate(-100%,-50%)' : s.side === 'B' ? 'translate(-50%,-115%)' : 'translate(-50%,-100%)';
+    el.style.display = (px < rc.left - 40 || px > rc.right + 40 || py < rc.top - 20 || py > rc.bottom + 20) ? 'none' : ''; }
+  for (const [k, el] of P65.els) if (!seen.has(k)) el.style.display = 'none'; }
+(function () { const z0 = window.p24Zoom; window.p24Zoom = function () { const r = z0.apply(this, arguments); try { p65Flush(); } catch (e) {} return r; }; })();
+// the signs go away with the game (title screen, menus that cover it)
+setInterval(() => { try { if (!P24.on) for (const el of P65.els.values()) el.style.display = 'none'; } catch (e) {} }, 300);
 
 </script>
 <script>
