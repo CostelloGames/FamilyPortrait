@@ -20554,14 +20554,16 @@ function p57Frame(dt) { const r = P40.room; if (!P57.on || !r || !P26.mode || (t
   if (now - ((P57.snap[r.id] || {}).t || 0) > 600) p57Grab(r.id, R);
   const N = p57Views(r.lvl).filter(o => o.id !== r.id && p57Near(r, o));
   // rooms not seen yet (or not for a long while): draw one now; the frame is redrawn right after, so it never shows
-  if (!P57.busy && now - P57.t > 350) { const need = N.find(o => !P57.snap[o.id] || now - P57.snap[o.id].t > 45000); if (need) { P57.t = now; P57.busy = true; try { p57Shoot(need); } finally { P57.busy = false; } P57.redo = true; return; } }
+  if (!P57.busy && !P57.noShoot && now - P57.t > 350) { const need = N.find(o => !P57.snap[o.id] || now - P57.snap[o.id].t > 45000); if (need) { P57.t = now; P57.busy = true;
+      // keep the frame you're about to see, draw the neighbour, then put your frame back (so the zoomed-out house never shows)
+      const W0 = ctx.canvas.width, H0 = ctx.canvas.height, keep = P57.keep || (P57.keep = document.createElement('canvas')); if (keep.width !== W0 || keep.height !== H0) { keep.width = W0; keep.height = H0; }
+      const kg = keep.getContext('2d'); kg.globalCompositeOperation = 'copy'; kg.drawImage(ctx.canvas, 0, 0);
+      try { p57Shoot(need); } finally { P57.busy = false; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.drawImage(keep, 0, 0); ctx.restore(); } } }
   const W = ctx.canvas.width, H = ctx.canvas.height, dark = typeof P44 !== 'undefined' && P44.dark;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(R.x + 2, R.y + 2, R.w - 4, R.h - 4); ctx.clip('evenodd');
   ctx.imageSmoothingEnabled = true; ctx.globalAlpha = dark ? .18 : P57.dim + .2;
   for (const o of N) { const s = P57.snap[o.id]; if (!s) continue; ctx.drawImage(s.c, Math.round(s.wx - P24.camX), Math.round(s.wy - P24.camY)); }
   ctx.globalAlpha = 1; ctx.restore(); }
-// when a neighbour was drawn this frame, the frame you see has to be drawn again (the house is reshaded for your room)
-(function () { const r0 = window.p24Render; window.p24Render = function (dt) { r0(dt); if (P57.redo) { P57.redo = false; r0(0); } }; })();
 
 /* ---- p59: playing the party on a phone ----
    Thumb to walk: put your thumb down anywhere and drag, a stick appears under it (like Family Portrait). Let go to stop.
@@ -20677,6 +20679,7 @@ function p60Open() { if (P60.open) return p60Close(); if (!P24.on) return; P60.o
     <button data-a="resume" class="p60main">▶ Resume</button>
     ${party ? '<button data-a="save">💾 Save now</button>' : ''}
     <div class="p60row"><button data-a="zout">－</button><span>Zoom ${z}%</span><button data-a="zin">＋</button></div>
+    <button data-a="gfx">${typeof P61G !== 'undefined' && P61G.fast ? '⚡ Graphics: Fast (phone)' : '✨ Graphics: Full'}</button>
     <button data-a="sound">${snd ? '🔊 Sound: on' : '🔇 Sound: off'}</button>
     <button data-a="help">❓ How to play</button>
     ${p60Saved() ? '<button data-a="load">↺ Restart from last save</button>' : ''}
@@ -20691,6 +20694,7 @@ function p60Open() { if (P60.open) return p60Close(); if (!P24.on) return; P60.o
     else if (a === 'zin' || a === 'zout') { if (typeof P53V === 'undefined') return; P53V.zoom = Math.max(50, Math.min(220, P53V.zoom + (a === 'zin' ? 10 : -10))); try { localStorage.setItem('bsb_view', JSON.stringify(P53V)); } catch (x) {} b.parentElement.querySelector('span').textContent = `Zoom ${P53V.zoom}%`; }
     else if (a === 'sound') { if (typeof P55 !== 'undefined') { P55.on = !P55.on; try { localStorage.setItem('bsb_sfx', P55.on ? '1' : '0'); } catch (x) {} if (!P55.on) for (const L of Object.values(P55.loops || {})) try { L.g.gain.value = 0; } catch (x) {} }
       const on = typeof P55 === 'undefined' || P55.on; try { if (AU && AU.m) AU.m.gain.value = on ? 1 : 0; } catch (x) {} document.querySelectorAll('audio,video').forEach(v => v.muted = !on); b.textContent = on ? '🔊 Sound: on' : '🔇 Sound: off'; }
+    else if (a === 'gfx') { if (typeof p61SetFast === 'function') { p61SetFast(!P61G.fast); b.textContent = P61G.fast ? '⚡ Graphics: Fast (phone)' : '✨ Graphics: Full'; } }
     else if (a === 'help') { const h = m.querySelector('.p60help'); h.hidden = !h.hidden; }
     else if (a === 'load') { location.reload(); }
     else if (a === 'new') { if (b.dataset.sure) { try { p35ClearSave(); localStorage.removeItem('alienparty.mansion.v1'); } catch (x) {} location.reload(); } else { b.dataset.sure = '1'; b.textContent = '✖ Tap again to start over'; } } });
@@ -20709,6 +20713,49 @@ function p60Open() { if (P60.open) return p60Close(); if (!P24.on) return; P60.o
   if (document.body) add(); else addEventListener('DOMContentLoaded', add);
   setInterval(() => { const b = document.getElementById('p60btn'); if (b) b.style.display = P24.on ? '' : 'none'; }, 500);
   addEventListener('keydown', (e) => { if (P60.open && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); p60Close(); } else if (P60.open) { e.stopImmediatePropagation(); } }, true); })();
+
+/* ---- p61: faster on phones; simpler conversations; big readable speech on phones ----
+   Graphics: "Fast" (on by itself on a phone or tablet) turns off the ray-traced bounce light, the fog, the rain, the
+   flashlight haze in a blackout, and the drawing of rooms you haven't been in yet (they still show once you've seen them).
+   "Full" is everything. Switch it in the ☰ menu.
+   Conversations: only the questions that help. Gone: How'd you get here, What do you do, How's your night, How old are
+   you, When's your birthday, What's Halloween about, Wanna see something cool.
+   Phones: the conversation is a big panel along the bottom; what people say (overheard or to you) shows as a large caption
+   at the top of the screen, the same size whatever the zoom. */
+const P61G = (() => { let fast = null; try { const v = localStorage.getItem('bsb_gfx'); if (v === 'fast') fast = true; else if (v === 'full') fast = false; } catch (e) {}
+  if (fast === null) { try { fast = matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches; } catch (e) { fast = false; } } return { fast, rt0: null }; })();
+function p61SetFast(on) { P61G.fast = !!on; try { localStorage.setItem('bsb_gfx', on ? 'fast' : 'full'); } catch (e) {} p61Gfx(); }
+function p61Gfx() { try { if (P61G.rt0 === null && typeof P48 !== 'undefined') P61G.rt0 = P48.rt || 1; } catch (e) {}
+  if (P61G.fast) { try { P48.on = false; P48.rt = 0; } catch (e) {} P24.fog = 0; P24.rain = 0; try { P50.haze = false; } catch (e) {} try { P57.noShoot = true; } catch (e) {} }
+  else if (P61G.was !== false) { try { P48.on = true; if (!(P48.rt > 0)) P48.rt = P61G.rt0 || 1; } catch (e) {} try { P50.haze = undefined; } catch (e) {} try { P57.noShoot = false; } catch (e) {} }
+  P61G.was = P61G.fast; }
+(function () { const s0 = window.p31Step; window.p31Step = function (dt) { s0(dt); try { if (P61G.fast) p61Gfx(); } catch (e) {} }; })();
+setTimeout(() => { try { p61Gfx(); } catch (e) {} }, 0);
+
+// ---------------- conversations: only what helps ----------------
+const P61_DROP = new Set(["How'd you get here?", 'What do you do?', "How's your night?", 'How old are you?', "When's your birthday?", "What's Halloween about?", 'Wanna see something cool? Follow me.']);
+(function () { const r0 = window.p35Render; window.p35Render = function (lines) { r0(lines); try { const el = p35El(); for (const b of el.querySelectorAll('button')) if (P61_DROP.has((b.dataset.k || b.textContent || '').trim())) b.remove(); } catch (e) {} }; })();
+
+// ---------------- phones: the big conversation panel and the captions ----------------
+(function () { const st = document.createElement('style'); st.textContent = `
+  body.p59touch #p35talk{left:0!important;right:0!important;transform:none!important;width:auto!important;bottom:0!important;border-radius:14px 14px 0 0!important;max-height:62vh!important;overflow:auto!important;font:17px/1.45 ui-monospace,Menlo,monospace!important;padding:12px 14px max(12px,env(safe-area-inset-bottom))!important}
+  body.p59touch #p35talk button{min-height:44px!important;font-size:16px!important;margin:5px 6px 0 0!important;padding:0 14px!important;border-radius:22px!important}
+  #p61cap{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483300;max-width:min(92vw,720px);padding:10px 16px;border-radius:14px;font:18px/1.4 ui-monospace,Menlo,monospace;box-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none;transition:opacity .15s;opacity:0}
+  #p61cap b{display:block;font-size:12px;letter-spacing:.12em;opacity:.75;margin-bottom:2px}`; document.head.appendChild(st); })();
+function p61Cap() { let el = document.getElementById('p61cap'); if (!el) { el = document.createElement('div'); el.id = 'p61cap'; document.body.appendChild(el); } return el; }
+function p61Who(who) { if (!who) return 'MILO'; if (typeof who === 'object') { try { return (typeof p52Short === 'function' ? p52Short(who) : who.name || '').toUpperCase(); } catch (e) { return (who.name || '').toUpperCase(); } } return String(who).toUpperCase() === 'MOM' ? 'MOM' : String(who).toUpperCase(); }
+function p61CapOn() { return typeof P59 !== 'undefined' && P59.touch; }
+// on a phone the speech bubble isn't drawn into the picture (where the zoom shrinks it); it's a caption instead
+function p61CapLoop() { requestAnimationFrame(p61CapLoop); try {
+  if (typeof p28Draw === 'function' && !p28Draw.toString().includes('p61CapOn') && typeof p31Patch === 'function' && p28Draw.toString().includes('if (!P28.say) return;')) p31Patch('p28Draw', [['if (!P28.say) return;', "if (!P28.say || (typeof p61CapOn === 'function' && p61CapOn())) return;"]]);
+  const el = p61Cap(), s = typeof P28 !== 'undefined' ? P28.say : null; if (!p61CapOn() || !s || !P24.on) { el.style.opacity = 0; P61G.cap = null; return; }
+  const a = Math.max(0, Math.min(1, s.t * 6, (s.dur - s.t) * 3)), who = s.who;
+  if (P61G.cap !== s) { P61G.cap = s; let bg = '#e8e0cc', fg = '#16130f'; if (who && typeof who === 'object') { try { bg = p54BubbleBg(who); fg = p54BubbleFg(who); } catch (e) { bg = '#26282c'; fg = '#d0d4dc'; } }
+    el.style.background = bg; el.style.color = fg; el.innerHTML = `<b>${p61Who(who)}</b>${String(s.text).replace(/</g, '&lt;')}`; }
+  el.style.opacity = a; } catch (e) {} }
+requestAnimationFrame(p61CapLoop);
+// the phone buttons step aside while you're in a conversation or a menu
+(function () { const s0 = window.p31Step; window.p31Step = function (dt) { s0(dt); try { const u = document.getElementById('p59ui'); if (u) u.style.display = (P35.with || P35.withW || P35.bookOpen || P53.menu) ? 'none' : ''; } catch (e) {} }; })();
 
 </script>
 <script>
