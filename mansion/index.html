@@ -20563,6 +20563,75 @@ function p57Frame(dt) { const r = P40.room; if (!P57.on || !r || !P26.mode || (t
 // when a neighbour was drawn this frame, the frame you see has to be drawn again (the house is reshaded for your room)
 (function () { const r0 = window.p24Render; window.p24Render = function (dt) { r0(dt); if (P57.redo) { P57.redo = false; r0(0); } }; })();
 
+/* ---- p59: playing the party on a phone ----
+   Thumb to walk: put your thumb down anywhere and drag, a stick appears under it (like Family Portrait). Let go to stop.
+   Tap someone (or something) near you: talk to them / use it. With the soaker out, tap someone to soak them.
+   The soaker pumps itself on a phone (no holding E), and it never over-pumps.
+   Buttons at the bottom right: 💬 talk / use, 📓 notebook, 🔦 flashlight, 💦 soaker out / away.
+   None of this changes anything with a mouse and keyboard. */
+const P59 = { touch: false, joy: null, tap: null, acc: 0 };
+function p59Touchy(e) { if (e && e.pointerType && e.pointerType !== 'mouse') return true; return false; }
+function p59Go() { if (P59.touch) return; P59.touch = true; document.body.classList.add('p59touch'); p59Ui(); }
+try { if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) addEventListener('load', () => setTimeout(p59Go, 50)); } catch (e) {}
+function p59Busy() { return !P24.on || (typeof P28 !== 'undefined' && P28.seq) || (typeof P35 !== 'undefined' && (P35.with || P35.withW || P35.bookOpen)) || (typeof P53 !== 'undefined' && P53.menu) || (typeof P29 !== 'undefined' && P29.skip); }
+function p59Scene(e) { const c = ctx.canvas, r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }
+
+// ---------------- the stick ----------------
+addEventListener('pointerdown', (e) => { if (!p59Touchy(e) || e.target !== ctx.canvas) return; p59Go(); if (p59Busy()) return;
+  e.stopImmediatePropagation(); e.preventDefault(); if (P59.joy) return;
+  P59.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0, t0: performance.now(), moved: false, sc: p59Scene(e) };
+  const j = document.getElementById('p59joy'); if (j) { j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.firstChild.style.transform = ''; } }, true);
+addEventListener('pointermove', (e) => { const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); const dx = e.clientX - J.ox, dy = e.clientY - J.oy, d = Math.hypot(dx, dy), R = 46;
+  if (d > 12) { J.moved = true; const j = document.getElementById('p59joy'); if (j) j.style.display = 'block'; }
+  const k = d > R ? R / d : 1; J.dx = dx * k / R; J.dy = dy * k / R; const j = document.getElementById('p59joy'); if (j) j.firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; }, true);
+function p59Up(e) { const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); P59.joy = null; const j = document.getElementById('p59joy'); if (j) j.style.display = 'none';
+  const c = P24.team[0]; if (c && J.moved) c.goal = null;
+  if (!J.moved && performance.now() - J.t0 < 450) p59Tap(J.sc); }
+addEventListener('pointerup', p59Up, true); addEventListener('pointercancel', p59Up, true);
+// walking: the stick steers the player every frame
+(function () { const u0 = window.p24Update; window.p24Update = function (dt) { const J = P59.joy, c = P24.team[0];
+  if (J && J.moved && c && !P24.lock && !p59Busy()) { const m = Math.hypot(J.dx, J.dy); if (m > .18) { const ux = J.dx / m, uy = J.dy / m; c.goal = [c.x + ux * 1.2, c.y + uy * 1.2 / .9]; if (!c.on || !P24.mouse) c.ang = Math.atan2(uy, ux); } else c.goal = null; }
+  u0(dt); try { p59Step(dt); } catch (e) {} }; })();
+
+// ---------------- a tap: soak, or talk / use ----------------
+function p59Tap(sc) { const c = P24.team[0]; if (!c) return;
+  if (P24.gun !== 'light') { P24.mouseRaw = sc; P24.mouse = p24Unzoom(sc); try { p24Fire(); } catch (e) {} setTimeout(() => { if (!P59.joy) { P24.mouseRaw = null; P24.mouse = null; } }, 600); return; }
+  const [ux, uy] = p24Unzoom(sc), wx = (ux + P24.camX) / P24.TX, wy = (uy + P24.camY) / P24.TY + .9;
+  if (Math.hypot(wx - c.x, (wy - c.y) * 1.4) > 5) { try { toast('Walk closer first.', 1.2); } catch (e) {} return; }
+  // what's in reach of the spot you tapped: the nearest thing there
+  let L = []; const ox = c.x, oy = c.y; try { c.x = wx; c.y = wy; L = typeof p53Reach === 'function' ? p53Reach() : []; } finally { c.x = ox; c.y = oy; }
+  L.sort((a, b) => a.d - b.d); const it = L[0];
+  if (it && it.d < 1.4) { try { it.fn(); } catch (e) { console.warn('p59 tap', e); } return; }
+  try { p35TalkNearest(c); } catch (e) {} }
+
+// ---------------- the soaker pumps itself ----------------
+function p59Step(dt) { if (!P59.touch) return; const F = (typeof P31 !== 'undefined' && P31.flags) || {};
+  if (P24.gun === 'air' && F.air && typeof P35 !== 'undefined' && !P35.with && !P35.bookOpen && P35.pumps < 6 && !P31.air.pumping) { P59.acc += dt; if (P59.acc > .35) { P59.acc = 0; P35.pumps++; P31.air.loaded = true; try { p31Noise(500 + P35.pumps * 60, 1400, .12, .18); } catch (e) {} } } else P59.acc = 0;
+  const t = document.getElementById('p53tag'); if (t && /^T · /.test(t.textContent)) t.textContent = t.textContent.replace(/^T · /, 'Tap 💬 · ');
+  const s = document.getElementById('p59air'); if (s) { s.style.display = F.air ? '' : 'none'; s.classList.toggle('on', P24.gun === 'air'); s.dataset.n = P24.gun === 'air' ? (P35.pumps || 0) : ''; }
+  const l = document.getElementById('p59light'); if (l) l.classList.toggle('on', !!(P24.team[0] && P24.team[0].on)); }
+(function () { const l0 = window.p35Label; if (!l0) return; window.p35Label = function () { if (!P59.touch) return l0(); const n = P35.pumps; return n >= 6 ? `SOAKER: ${n} PUMPS — tap someone to soak them` : `SOAKER: pumping… ${n}`; }; })();
+(function () { const e0 = window.p31Empty; window.p31Empty = function (t) { if (P59.touch && typeof t === 'string') t = t.replace(/Hold E to (load and )?pump\.?/, 'It pumps itself, give it a second.'); return e0(t); }; })();
+
+// ---------------- the buttons ----------------
+function p59Ui() { if (document.getElementById('p59ui')) return;
+  const st = document.createElement('style'); st.textContent = `#p59joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:3px solid rgba(231,222,201,.55);background:rgba(20,22,24,.25);display:none;pointer-events:none;z-index:2147483000}
+  #p59joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(224,134,31,.85);border:3px solid #2a1a0c}
+  #p59ui{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2147483100;display:grid;grid-template-columns:repeat(2,58px);gap:10px}
+  #p59ui button{width:58px;height:58px;border-radius:50%;border:2px solid rgba(231,222,201,.6);background:rgba(16,14,20,.72);color:#fff;font-size:26px;line-height:1;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #p59ui button.on{background:rgba(201,154,36,.85);border-color:#ffe9b0} #p59ui button[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#2a7ad8;color:#fff;font:bold 12px/20px ui-monospace,monospace}
+  body.p59touch #p53menu button{min-height:44px;font-size:15px!important} body.p59touch #p53menu>div{display:none}`;
+  document.head.appendChild(st);
+  const j = document.createElement('div'); j.id = 'p59joy'; j.innerHTML = '<i></i>'; document.body.appendChild(j);
+  const u = document.createElement('div'); u.id = 'p59ui';
+  const b = (id, ic, title, fn) => { const x = document.createElement('button'); x.id = id; x.textContent = ic; x.title = title; x.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (!P24.on) return; fn(); }); u.appendChild(x); return x; };
+  b('p59air', '💦', 'Soaker', () => { if (P24.gun === 'air') P24.gun = 'light'; else P24.keys['4'] = true; });
+  b('p59talk', '💬', 'Talk / use', () => { P24.keys.t = true; });
+  b('p59light', '🔦', 'Flashlight', () => { const c = P24.team[P24.sel]; if (c) c.on = !c.on; });
+  b('p59book', '📓', 'Notebook', () => { P24.keys.n = true; });
+  ['pointerup', 'click'].forEach(ev => u.addEventListener(ev, e => e.stopPropagation()));
+  document.body.appendChild(u); }
+
 </script>
 <script>
 // the Creative Map theme: loops quietly, starting with the first click or key (browsers block sound until then)
