@@ -20518,6 +20518,51 @@ function p56PoolStep(dt) { if (!P35.on || !P26.on) return; if (!P56.balls) p56Ra
   if (dark && !pool.img._p56) { const src = pool.img, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(2,10,22,.78)'; g.fillRect(0, 0, c.width, c.height); c._p56 = true; pool._p56src = src; pool.img = c; pool._k42 = -99; }
   else if (!dark && pool.img._p56) { pool.img = pool._p56src || pool.img; pool._k42 = -1; } } catch (e) {} }; })();
 
+/* ---- p57: the rooms next door ----
+   Inside, the room you're in used to sit in a black void. Now the rooms beside it (left, right, behind and in front, on the
+   same floor) show around it, soft and dim, like seeing them past the edge of your attention.
+   How: each room's picture is kept as a blurred, darkened snapshot. The room you're in refreshes its own snapshot as you
+   stand in it; rooms you haven't seen yet are drawn once, quietly, one at a time (the house rendered for that room, off to
+   the side of the frame you see). Every frame, before the camera zooms in, the snapshots of the neighbours are laid into
+   the space around your room. In a blackout they go almost black. */
+const P57 = { snap: {}, job: [], t: 0, on: true, dim: .5 };
+function p57K() { return P26.M * P24.TX * .866; }
+// a room's box on the unzoomed frame: the floor plus its walls rising above it
+function p57Rect(r) { const M = P26.M, k = p57K(), f = p31fz(r.lvl), [ax, ay] = p24S(P26.hx + r.x0 * M, P26.hy + r.y0 * M), [bx, by] = p24S(P26.hx + r.x1 * M, P26.hy + r.y1 * M);
+  return { x: Math.floor(ax) - 2, y: Math.floor(ay - (f + P50.FH) * k) - 2, w: Math.ceil(bx - ax) + 4, h: Math.ceil((by - ay) + P50.FH * k) + 4, yfloor: Math.round(by - f * k) }; }
+function p57Views(lvl) { const S = new Map(); for (const r of P50_ROOMS) { if (r.lvl !== lvl) continue; const v = r.view === 'gw' ? P50_GW : r; S.set(v.id, v); } return [...S.values()]; }
+function p57Near(a, b) { const g = .6; return !(b.x0 > a.x1 + g || b.x1 < a.x0 - g || b.y0 > a.y1 + g || b.y1 < a.y0 - g); }
+// keep a blurred, dimmed copy of what's in the frame inside rect R, stored against the world so it can be put back anywhere
+function p57Grab(id, R) { const W = ctx.canvas.width, H = ctx.canvas.height; if (R.x < 0 || R.y < 0 || R.x + R.w > W || R.y + R.h > H || R.w < 8 || R.h < 8) return false;
+  const s = P57.snap[id] || (P57.snap[id] = { c: document.createElement('canvas'), t: 0 }), c = s.c; c.width = R.w; c.height = R.h; const g = c.getContext('2d');
+  const sm = document.createElement('canvas'); sm.width = Math.max(2, Math.round(R.w / 3)); sm.height = Math.max(2, Math.round(R.h / 3)); const sg = sm.getContext('2d'); sg.imageSmoothingEnabled = true; sg.drawImage(ctx.canvas, R.x, R.y, R.w, R.h, 0, 0, sm.width, sm.height);
+  g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, R.w, R.h); g.fillStyle = 'rgba(6,8,14,.25)'; g.fillRect(0, 0, R.w, R.h);
+  s.wx = R.x + P24.camX; s.wy = R.y + P24.camY; s.t = performance.now(); return true; }
+// draw a room the player isn't in, once, into the frame, and keep it
+function p57Shoot(room) { const keepRoom = P40.room, keepPick = window.p40RoomPick, cx = P24.camX, cy = P24.camY, W = ctx.canvas.width, H = ctx.canvas.height; let ok = false;
+  try { window.p40RoomPick = function () {}; P40.room = room; const R0 = p57Rect(room); P24.camX = Math.round(cx + R0.x + R0.w / 2 - W / 2); P24.camY = Math.round(cy + R0.y + R0.h / 2 - H / 2); const R = p57Rect(room);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#0b0d0a'; ctx.fillRect(0, 0, W, H); ctx.drawImage(p24Ground, Math.round(-P24.camX), Math.round(-P24.camY));
+    const lights = p24Lights(); p26Shade(lights); const things = p24Things(); try { p24FogGround(W, H); } catch (e) {}
+    for (const t of things) { p24Blit(ctx, t.img, t, t.alpha); try { p30Darken(t); } catch (e) {} try { p26Occ(ctx, t, 'draw'); } catch (e) {} }
+    p24Darkness(things, lights, W, H); try { p24Rims(things, lights, W, H); } catch (e) {} try { p24LampGlows(lights); } catch (e) {} try { if (typeof p29Glows === 'function') p29Glows(); } catch (e) {}
+    ctx.restore(); ok = p57Grab(room.id, R);
+  } catch (e) { console.warn('p57 shoot', e); } finally { P40.room = keepRoom; window.p40RoomPick = keepPick; P24.camX = cx; P24.camY = cy; P24.shadeMd = -1; }
+  return ok; }
+// before the camera zooms in: keep your room's picture fresh, then lay the neighbours in around it
+(function () { const z0 = window.p24Zoom; window.p24Zoom = function (dt) { try { p57Frame(dt); } catch (e) { if (!P57.e) { P57.e = 1; console.warn('p57', e); } } return z0.apply(this, arguments); }; })();
+function p57Frame(dt) { const r = P40.room; if (!P57.on || !r || !P26.mode || (typeof P36 !== 'undefined' && P36.on) || !P26.M) return; const now = performance.now(), R = p57Rect(r);
+  if (now - ((P57.snap[r.id] || {}).t || 0) > 600) p57Grab(r.id, R);
+  const N = p57Views(r.lvl).filter(o => o.id !== r.id && p57Near(r, o));
+  // rooms not seen yet (or not for a long while): draw one now; the frame is redrawn right after, so it never shows
+  if (!P57.busy && now - P57.t > 350) { const need = N.find(o => !P57.snap[o.id] || now - P57.snap[o.id].t > 45000); if (need) { P57.t = now; P57.busy = true; try { p57Shoot(need); } finally { P57.busy = false; } P57.redo = true; return; } }
+  const W = ctx.canvas.width, H = ctx.canvas.height, dark = typeof P44 !== 'undefined' && P44.dark;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(R.x + 2, R.y + 2, R.w - 4, R.h - 4); ctx.clip('evenodd');
+  ctx.imageSmoothingEnabled = true; ctx.globalAlpha = dark ? .18 : P57.dim + .2;
+  for (const o of N) { const s = P57.snap[o.id]; if (!s) continue; ctx.drawImage(s.c, Math.round(s.wx - P24.camX), Math.round(s.wy - P24.camY)); }
+  ctx.globalAlpha = 1; ctx.restore(); }
+// when a neighbour was drawn this frame, the frame you see has to be drawn again (the house is reshaded for your room)
+(function () { const r0 = window.p24Render; window.p24Render = function (dt) { r0(dt); if (P57.redo) { P57.redo = false; r0(0); } }; })();
+
 </script>
 <script>
 // the Creative Map theme: loops quietly, starting with the first click or key (browsers block sound until then)
@@ -20559,5 +20604,15 @@ function p56PoolStep(dt) { if (!P35.on || !P26.on) return; if (!P56.balls) p56Ra
   setTimeout(tick, 300);
   addEventListener('keydown', e => { if (e.key === 'Escape' && typeof P24 !== 'undefined' && P24.on) e.stopImmediatePropagation(); }, true);
 })();
+</script>
+<script>
+/* ---- p58: the public build (GitHub): just the game, none of the developer switches ---- */
+(function () {
+  try { localStorage.removeItem('bsb_skip'); localStorage.removeItem('bsb_dbg3'); } catch (e) {}
+  const st = document.createElement('style'); st.textContent = '#bsbDbg,#p43party,#p48rt,#p24ui{display:none!important}'; document.head.appendChild(st);
+  window.p24Hud = function () {};                       // the engine's "HALLOWEEN · … · TAB SWITCHES · N THINGS" strip
+  try { if (typeof P54D !== 'undefined') P54D.cheat = false; } catch (e) {}
+})();
+
 </script>
 </body></html>
