@@ -20757,6 +20757,27 @@ requestAnimationFrame(p61CapLoop);
 // the phone buttons step aside while you're in a conversation or a menu
 (function () { const s0 = window.p31Step; window.p31Step = function (dt) { s0(dt); try { const u = document.getElementById('p59ui'); if (u) u.style.display = (P35.with || P35.withW || P35.bookOpen || P53.menu) ? 'none' : ''; } catch (e) {} }; })();
 
+/* ---- p62: speed ----
+   1. The party sits on top of the Family Portrait engine, and that game's whole world kept running underneath it every
+      frame: its clans walking paths, animals, crops, days and seasons, and saving that world every five seconds.
+      None of it is ever seen here. While the party is on, it stops.
+   2. Phones (Fast graphics): the house lighting is redrawn every third frame instead of every second.
+   3. Phones (Fast graphics): the 26 costumed background guests only move in the room you're in. The rest stay exactly
+      where they are until you walk in. */
+(function () { const u0 = window.update; if (typeof u0 === 'function') window.update = function () { if (typeof P24 !== 'undefined' && P24.on) return; return u0.apply(this, arguments); };
+  const s0 = window.saveWorld; if (typeof s0 === 'function') window.saveWorld = function () { if (typeof P24 !== 'undefined' && P24.on) return; return s0.apply(this, arguments); }; })();
+(function () { try { p31Patch('p24ShadeDue', [['return P24.shadeN % (md ? 2 : 3) === 0;', 'return P24.shadeN % (md ? (P24.shadeEvery || 2) : 3) === 0;']]); } catch (e) { console.warn('p62 shade', e); } })();
+const P62 = { parked: new Set() };
+function p62Where(o) { if (!P26.M) return null; const X = (o.x - P26.hx) / P26.M, Y = (o.y - P26.hy) / P26.M, r = typeof p40RoomAt === 'function' ? p40RoomAt(X, Y, o.lvl || 1) : null; if (!r) return 'out'; return r.view === 'gw' ? 'gw' : r.id; }
+function p62Tick() { try { const fast = typeof P61G !== 'undefined' && P61G.fast; P24.shadeEvery = fast ? 3 : 2;
+  if (typeof P54 === 'undefined' || !P54.extras || typeof P31 === 'undefined' || !P31.guests) return; const c = P24.team && P24.team[0];
+  if (!fast || !c || typeof P35 === 'undefined' || !P35.on) { if (P62.parked.size) { for (const e of P62.parked) { e.frozen = false; if (!P31.guests.includes(e)) P31.guests.push(e); } P62.parked.clear(); } return; }
+  const here = p62Where(c);
+  for (const e of P54.extras) { if (e.gone || e.dead) continue; const w = p62Where(e), same = w === here || (here === null);
+    if (same && P62.parked.has(e)) { P62.parked.delete(e); e.frozen = false; if (!P31.guests.includes(e)) P31.guests.push(e); }
+    else if (!same && !P62.parked.has(e)) { P62.parked.add(e); e.frozen = true; e.goal = null; const i = P31.guests.indexOf(e); if (i >= 0) P31.guests.splice(i, 1); } } } catch (e) { if (!P62.e) { P62.e = 1; console.warn('p62', e); } } }
+setInterval(p62Tick, 400);
+
 </script>
 <script>
 // the Creative Map theme: loops quietly, starting with the first click or key (browsers block sound until then)
