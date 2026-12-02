@@ -20784,25 +20784,33 @@ setInterval(p62Tick, 400);
    butler) leaves a wake: the specks along their path get pushed the way they were going and curl off to the sides in little
    eddies, then drift back home over a couple of seconds. Faster means a stronger wake; standing still stirs nothing.
    (A second kind, specks that get knocked loose and settle somewhere new, can sit alongside this later.) */
-const P63W = { pts: [], near: [], dx: 0, dy: 0, LIFE: 2.6, R: 1.15, on: true };
+const P63W = { pts: [], near: [], dx: 0, dy: 0, LIFE: 3.0, R: 1.15, on: true };
 function p63Now() { return performance.now() / 1000; }
 function p63Track() { requestAnimationFrame(p63Track); try { if (!P63W.on || typeof P26 === 'undefined' || !P26.M || !P24.on) return; const now = p63Now(), M = P26.M;
   const ppl = [P24.team && P24.team[0]].concat(typeof P31 !== 'undefined' && P31.guests ? P31.guests : []);
   for (const p of ppl) { if (!p || p.gone || p.hid || p.dead) continue; const X = (p.x - P26.hx) / M, Y = (p.y - P26.hy) / M, q = p.__w;
     if (!q) { p.__w = { X, Y, t: now, e: 0 }; continue; } const dt = now - q.t; if (dt <= 0) continue; const vx = (X - q.X) / dt, vy = (Y - q.Y) / dt, v = Math.hypot(vx, vy);
     q.X = X; q.Y = Y; q.t = now; if (v < .6 || v > 40) continue; q.e += dt; if (q.e < .06) continue; q.e = 0;
-    P63W.pts.push({ x: X, y: Y, vx, vy, v, s: Math.min(1.6, v / 2.5), t: now, lvl: p.lvl || 1 }); }
+    const z = p63Size(p); P63W.pts.push({ x: X, y: Y, vx, vy, v, s: Math.min(1.6, v / 2.5) * z, r: P63W.R * z, ph: Math.random() * 6.283, t: now, lvl: p.lvl || 1 }); }
   const keep = now - P63W.LIFE; while (P63W.pts.length && (P63W.pts[0].t < keep || P63W.pts.length > 160)) P63W.pts.shift(); } catch (e) {} }
 requestAnimationFrame(p63Track);
 // the wake points close enough to matter for this frame's dust
-function p63Near(X0, Y0, Rm, lvl) { const R = Rm + P63W.R + .5; P63W.near = P63W.on ? P63W.pts.filter(w => w.lvl === lvl && Math.abs(w.x - X0) < R && Math.abs(w.y - Y0) < R) : []; P63W.now = p63Now(); }
+function p63Near(X0, Y0, Rm, lvl) { const R = Rm + P63W.R * 2.2 + .5; P63W.near = P63W.on ? P63W.pts.filter(w => w.lvl === lvl && Math.abs(w.x - X0) < R && Math.abs(w.y - Y0) < R) : []; P63W.now = p63Now(); }
 // how far one speck is pushed off its home spot right now
-function p63Push(x, y, z) { let dx = 0, dy = 0; const R = P63W.R, R2 = R * R, now = P63W.now, zf = z < 2.4 ? 1 : Math.max(0, 1 - (z - 2.4));
-  if (zf > 0) for (const w of P63W.near) { const rx = x - w.x, ry = y - w.y, d2 = rx * rx + ry * ry; if (d2 > R2) continue; const d = Math.sqrt(d2) || .01, a = now - w.t;
+function p63Push(x, y, z) { let dx = 0, dy = 0; const now = P63W.now;
+  for (const w of P63W.near) { const R = w.r || P63W.R, top = 2.4 * R / P63W.R, zf = z < top ? 1 : Math.max(0, 1 - (z - top)); if (zf <= 0) continue; const rx = x - w.x, ry = y - w.y, d2 = rx * rx + ry * ry; if (d2 > R * R) continue; const d = Math.sqrt(d2) || .01, a = now - w.t;
     const fall = (1 - d / R) * (1 - d / R), k = Math.min(1, a * 10) * (1 - a / P63W.LIFE) * (1 - a / P63W.LIFE) * w.s * zf * fall, ux = w.vx / w.v, uy = w.vy / w.v;
-    const side = (ux * ry - uy * rx) >= 0 ? 1 : -1, sw = Math.sin(a * 4.2 + d * 3.1 + w.x);   // which side of the path, and a turning eddy
-    dx += k * (ux * .34 - uy * side * .24 * sw + rx / d * .1); dy += k * (uy * .34 + ux * side * .24 * sw + ry / d * .1); }
-  const G = 1.1, m = Math.hypot(dx, dy) * G, c = m > .75 ? .75 / m : 1; P63W.dx = dx * G * c; P63W.dy = dy * G * c; }
+    // which side of the path; a big turning eddy each side (alternating, like the wake behind a boat) and a quicker flutter on top
+    const side = (ux * ry - uy * rx) >= 0 ? 1 : -1, sw = Math.sin(a * 3.6 + d * 2.6 + w.ph), fl = Math.sin(a * 11 + d * 9 + w.ph * 3) * .35;
+    const tx = -uy * side, ty = ux * side, cw = Math.cos(a * 3.6 + w.ph);
+    dx += k * (ux * (.4 + fl * .3) + tx * .5 * sw + rx / d * (.16 + .1 * cw)); dy += k * (uy * (.4 + fl * .3) + ty * .5 * sw + ry / d * (.16 + .1 * cw)); }
+  const G = 1.7, m = Math.hypot(dx, dy) * G, c = m > 1.05 ? 1.05 / m : 1; P63W.dx = dx * G * c; P63W.dy = dy * G * c; }
+// how big someone is, read once from their own sprite (a broad costume pushes more air than a skinny one)
+function p63Size(p) { if (p.__ws) return p.__ws; let z = 1; try { const img = typeof frameOf === 'function' && p.def ? frameOf(p.def, 'idle', 0, false) : null;
+    if (img && img.getContext) { const g = img.getContext('2d'), D = g.getImageData(0, 0, img.width, img.height).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+      for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (D[(y * img.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 > 0) z = Math.max(.7, Math.min(2.2, Math.sqrt((x1 - x0 + 1) * (y1 - y0 + 1) / 260))); } } catch (e) {}
+  p.__ws = z; return z; }
 
 </script>
 <script>
