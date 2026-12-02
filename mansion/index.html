@@ -13680,7 +13680,7 @@ function p35Deal() {
     P31.groups.push({ who: [g, o], r: 3.5, i: 0, cd: 0, loop: false, lines: [[0, `${p35First(o)}, how's your night?`], [1, o.herring ? o.herring[0] : o.pers[1]]] }); }
   P31.hp = 5; P35.pumps = 0; P35.next = { arrive: 70, leave: 110 };
   p29Obj('Find the alien. T talk · N notebook · Z zoom out');
-  try { toast('T: talk to whoever is closest · N: your notebook · hold E to pump · Z: zoom out', 7); } catch (e) {}
+  try { toast('T: talk to whoever is closest · N: your notebook · Z: zoom out', 7); } catch (e) {}
 }
 function p35First(g) { return g.name ? g.name.split(' ').slice(-1)[0].replace(/^./, c => c) : 'Hey'; }
 function p35Who(g) { return P35.known.has(g) ? g.name : `??? (${p35Look(g)})`; }
@@ -20566,7 +20566,7 @@ function p57Frame(dt) { const r = P40.room; if (!P57.on || !r || !P26.mode || (t
 /* ---- p59: playing the party on a phone ----
    Thumb to walk: put your thumb down anywhere and drag, a stick appears under it (like Family Portrait). Let go to stop.
    Tap someone (or something) near you: talk to them / use it. With the soaker out, tap someone to soak them.
-   The soaker pumps itself on a phone (no holding E), and it never over-pumps.
+   No more pumping, anywhere: the soaker is always ready. Two fingers pinch to zoom.
    Buttons at the bottom right: 💬 talk / use, 📓 notebook, 🔦 flashlight, 💦 soaker out / away.
    None of this changes anything with a mouse and keyboard. */
 const P59 = { touch: false, joy: null, tap: null, acc: 0 };
@@ -20577,14 +20577,17 @@ function p59Busy() { return !P24.on || (typeof P28 !== 'undefined' && P28.seq) |
 function p59Scene(e) { const c = ctx.canvas, r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }
 
 // ---------------- the stick ----------------
-addEventListener('pointerdown', (e) => { if (!p59Touchy(e) || e.target !== ctx.canvas) return; p59Go(); if (p59Busy()) return;
-  e.stopImmediatePropagation(); e.preventDefault(); if (P59.joy) return;
+P59.pts = new Map();
+addEventListener('pointerdown', (e) => { if (!p59Touchy(e) || e.target !== ctx.canvas) return; p59Go(); P59.pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (P59.pts.size === 2 && P24.on) { e.stopImmediatePropagation(); e.preventDefault(); p59PinchStart(); return; }
+  if (p59Busy()) return;
+  e.stopImmediatePropagation(); e.preventDefault(); if (P59.joy || P59.pinch) return;
   P59.joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0, t0: performance.now(), moved: false, sc: p59Scene(e) };
   const j = document.getElementById('p59joy'); if (j) { j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.firstChild.style.transform = ''; } }, true);
-addEventListener('pointermove', (e) => { const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); const dx = e.clientX - J.ox, dy = e.clientY - J.oy, d = Math.hypot(dx, dy), R = 46;
+addEventListener('pointermove', (e) => { if (P59.pts.has(e.pointerId)) P59.pts.set(e.pointerId, [e.clientX, e.clientY]); if (P59.pinch) { e.stopImmediatePropagation(); e.preventDefault(); p59PinchMove(); return; } const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); const dx = e.clientX - J.ox, dy = e.clientY - J.oy, d = Math.hypot(dx, dy), R = 46;
   if (d > 12) { J.moved = true; const j = document.getElementById('p59joy'); if (j) j.style.display = 'block'; }
   const k = d > R ? R / d : 1; J.dx = dx * k / R; J.dy = dy * k / R; const j = document.getElementById('p59joy'); if (j) j.firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; }, true);
-function p59Up(e) { const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); P59.joy = null; const j = document.getElementById('p59joy'); if (j) j.style.display = 'none';
+function p59Up(e) { P59.pts.delete(e.pointerId); if (P59.pinch) { e.stopImmediatePropagation(); if (P59.pts.size < 2) P59.pinch = null; return; } const J = P59.joy; if (!J || e.pointerId !== J.id) return; e.stopImmediatePropagation(); P59.joy = null; const j = document.getElementById('p59joy'); if (j) j.style.display = 'none';
   const c = P24.team[0]; if (c && J.moved) c.goal = null;
   if (!J.moved && performance.now() - J.t0 < 450) p59Tap(J.sc); }
 addEventListener('pointerup', p59Up, true); addEventListener('pointercancel', p59Up, true);
@@ -20606,12 +20609,9 @@ function p59Tap(sc) { const c = P24.team[0]; if (!c) return;
 
 // ---------------- the soaker pumps itself ----------------
 function p59Step(dt) { if (!P59.touch) return; const F = (typeof P31 !== 'undefined' && P31.flags) || {};
-  if (P24.gun === 'air' && F.air && typeof P35 !== 'undefined' && !P35.with && !P35.bookOpen && P35.pumps < 6 && !P31.air.pumping) { P59.acc += dt; if (P59.acc > .35) { P59.acc = 0; P35.pumps++; P31.air.loaded = true; try { p31Noise(500 + P35.pumps * 60, 1400, .12, .18); } catch (e) {} } } else P59.acc = 0;
   const t = document.getElementById('p53tag'); if (t && /^T · /.test(t.textContent)) t.textContent = t.textContent.replace(/^T · /, 'Tap 💬 · ');
-  const s = document.getElementById('p59air'); if (s) { s.style.display = F.air ? '' : 'none'; s.classList.toggle('on', P24.gun === 'air'); s.dataset.n = P24.gun === 'air' ? (P35.pumps || 0) : ''; }
+  const s = document.getElementById('p59air'); if (s) { s.style.display = F.air ? '' : 'none'; s.classList.toggle('on', P24.gun === 'air'); s.dataset.n = ''; }
   const l = document.getElementById('p59light'); if (l) l.classList.toggle('on', !!(P24.team[0] && P24.team[0].on)); }
-(function () { const l0 = window.p35Label; if (!l0) return; window.p35Label = function () { if (!P59.touch) return l0(); const n = P35.pumps; return n >= 6 ? `SOAKER: ${n} PUMPS — tap someone to soak them` : `SOAKER: pumping… ${n}`; }; })();
-(function () { const e0 = window.p31Empty; window.p31Empty = function (t) { if (P59.touch && typeof t === 'string') t = t.replace(/Hold E to (load and )?pump\.?/, 'It pumps itself, give it a second.'); return e0(t); }; })();
 
 // ---------------- the buttons ----------------
 function p59Ui() { if (document.getElementById('p59ui')) return;
@@ -20631,6 +20631,28 @@ function p59Ui() { if (document.getElementById('p59ui')) return;
   b('p59book', '📓', 'Notebook', () => { P24.keys.n = true; });
   ['pointerup', 'click'].forEach(ev => u.addEventListener(ev, e => e.stopPropagation()));
   document.body.appendChild(u); }
+
+// ---------------- pinch to zoom (two fingers) ----------------
+function p59PinchD() { const [a, b] = [...P59.pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; }
+function p59PinchStart() { const J = P59.joy; if (J) { P59.joy = null; const j = document.getElementById('p59joy'); if (j) j.style.display = 'none'; const c = P24.team[0]; if (c) c.goal = null; }
+  P59.pinch = { d0: p59PinchD(), z0: typeof P53V !== 'undefined' ? P53V.zoom : 100 }; }
+function p59PinchMove() { const P = P59.pinch; if (!P || P59.pts.size < 2 || typeof P53V === 'undefined') return; P53V.zoom = Math.round(Math.max(50, Math.min(220, P.z0 * p59PinchD() / P.d0)));
+  clearTimeout(P59.zs); P59.zs = setTimeout(() => { try { localStorage.setItem('bsb_view', JSON.stringify(P53V)); } catch (e) {} }, 400); }
+
+// ---------------- no more pumping: the soaker is always ready (a half-second to refill after a shot) ----------------
+P59.ready = 0;
+function p59Soak(dt) { const F = (typeof P31 !== 'undefined' && P31.flags) || {}; if (!F.air || typeof P35 === 'undefined') return; const A = P31.air;
+  if (A.pumping) { A.pumping = false; if (!P28.seq && !P35.with) P24.lock = false; const c = P24.team[0]; if (c) c.back = false; }
+  if (P24.gun === 'air') P24.keys.e = false; P35.over = 0;
+  if (P35.pumps < 10) { P59.ready += dt; if (P59.ready > .5) { P35.pumps = 10; A.loaded = true; A.pump = 1; P59.ready = 0; } } else { A.loaded = true; P59.ready = 0; } }
+(function () { const u0 = window.p24Update; window.p24Update = function (dt) { try { p59Soak(dt); } catch (e) {} return u0(dt); }; })();
+window.p35Label = function () { return P35.pumps >= 10 ? 'SOAKER: READY — soak them!' : 'SOAKER: refilling…'; };
+// the words that still told you to pump
+function p59Unpump(t) { if (typeof t !== 'string') return t; let s = t
+    .replace(/\s*·\s*hold E to pump/gi, '').replace(/,?\s*hold E to (load and )?pump\.?/gi, '').replace(/Pump it MORE, Milo/g, 'Soak it, Milo')
+    .replace(/[Pp]ump (the (water pistol|soaker) )?(in)?to (the )?red( zone)?(,| and)?\s*(and )?/g, '').replace(/keep your distance/g, 'keep your distance').replace(/\s{2,}/g, ' ').trim();
+  s = s.replace(/([.!?] )([a-z])/g, (m, a, b) => a + b.toUpperCase()); return s ? s[0].toUpperCase() + s.slice(1) : s; }
+(function () { for (const fn of ['p29Obj', 'p52Obj', 'toast', 'p28Say', 'p31Empty']) { const f0 = window[fn]; if (typeof f0 !== 'function') continue; window[fn] = function (t, ...r) { return f0.call(this, p59Unpump(t), ...r); }; } })();
 
 </script>
 <script>
