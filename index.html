@@ -67,7 +67,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hi
       <p class="err" id="surErr"></p>
     </div>
     <div class="btns"><button class="btn" id="btnBegin">Begin</button><button class="btn alt" id="btnNew" hidden>Start a new family</button></div>
-    <div class="keys"><b>Desktop</b> · WASD or arrow keys walk · 1–9 or click a portrait to switch · H help · 1–9 pick · 0 release everyone · T task · G gear · F album · B build · E drive · drag to select a group, right-click to send, R formation · Esc settings<br><b>Phone</b> · drag a thumb anywhere on the scene to walk · tap a portrait to switch<br>Stop next to work and the character starts it. Stop by a bed to rest, by a fallen relative to carry them, by a dead ghoul to search it for ammo and teeth. T (or tap the activity panel) puts down whoever you carry.</div>
+    <div class="keys"><b>Desktop</b> · WASD or arrow keys walk · 1–9 or click a portrait to switch · H help · 1–9 pick · 0 release everyone · T task · G gear · F album · B build · E drive (at the bluff dock: take the boat out) · drag to select a group, right-click to send, R formation · Esc settings<br><b>Phone</b> · drag a thumb anywhere on the scene to walk · tap a portrait to switch<br>Stop next to work and the character starts it. Stop by a bed to rest, by a fallen relative to carry them, by a dead ghoul to search it for ammo and teeth. T (or tap the activity panel) puts down whoever you carry.</div>
   </div></div>
 </div>
 
@@ -92,7 +92,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hi
     <div class="btns tight">
       <button class="btn alt" id="btnPack">Ghoul pack</button><button class="btn alt" id="btnRed">Red ghoul</button><button class="btn alt" id="btnBlack">Black ghoul</button>
       <button class="btn alt" id="btnHurt">Injure selected</button><button class="btn alt" id="btnDown">Incapacitate selected</button><button class="btn alt" id="btnKill">Kill selected</button><button class="btn alt" id="btnHeal">Heal selected</button>
-      <button class="btn alt" id="btnSkill">+1 skill (current task)</button><button class="btn alt" id="btnRes">Add supplies</button><button class="btn alt" id="btnDusk">Jump to night</button><button class="btn alt" id="btnDawn">Jump to daytime</button><button class="btn alt" id="btnNextDay">Advance 1 day</button><button class="btn alt" id="btnGhost">Ghost sighting</button><button class="btn alt" id="btnWx">Weather: next</button><button class="btn alt" id="btnSeason">Next season</button><button class="btn alt" id="btnYear">Advance 1 year</button><button class="btn alt" id="btnBirth">Trigger a birth</button><button class="btn alt" id="btnBow">Add 2 bows + 20 arrows</button><button class="btn alt" id="btnTown">Go to Oldport</button><button class="btn alt" id="btnCine">Play the opening</button><button class="btn alt" id="btnAnimal">Spawn animals nearby</button><button class="btn alt" id="btnBear">Spawn a bear</button><button class="btn alt" id="btnCaches">Reveal caches</button><button class="btn alt" id="btnFixTruck">Repair the truck</button><button class="btn alt" id="btnDecay">Age buildings and fences</button><button class="btn alt" id="btnFinish">Finish all construction</button><button class="btn alt" id="btnRestock">Refill Oldport houses</button><button class="btn alt" id="btnSound">Sound: on</button>
+      <button class="btn alt" id="btnSkill">+1 skill (current task)</button><button class="btn alt" id="btnRes">Add supplies</button><button class="btn alt" id="btnDusk">Jump to night</button><button class="btn alt" id="btnDawn">Jump to daytime</button><button class="btn alt" id="btnNextDay">Advance 1 day</button><button class="btn alt" id="btnGhost">Ghost sighting</button><button class="btn alt" id="btnWx">Weather: next</button><button class="btn alt" id="btnSeason">Next season</button><button class="btn alt" id="btnYear">Advance 1 year</button><button class="btn alt" id="btnBirth">Trigger a birth</button><button class="btn alt" id="btnBow">Add 2 bows + 20 arrows</button><button class="btn alt" id="btnTown">Go to Oldport</button><button class="btn alt" id="btnSea">Take the boat out</button><button class="btn alt" id="btnCine">Play the opening</button><button class="btn alt" id="btnAnimal">Spawn animals nearby</button><button class="btn alt" id="btnBear">Spawn a bear</button><button class="btn alt" id="btnCaches">Reveal caches</button><button class="btn alt" id="btnFixTruck">Repair the truck</button><button class="btn alt" id="btnDecay">Age buildings and fences</button><button class="btn alt" id="btnFinish">Finish all construction</button><button class="btn alt" id="btnRestock">Refill Oldport houses</button><button class="btn alt" id="btnSound">Sound: on</button>
     </div>
     <h3 class="sub">Opening cinematic</h3>
     <p>Each shot of the opening: its length in seconds, animation speed, light level, sound volume, camera offset and how it ends. Preview plays just that shot.</p>
@@ -173,7 +173,7 @@ const CFG_DEF = {
   hpAdult: 100, hp65: 75, hp85: 40, eatMin: 8, starveRate: 3, healRate: 1, bleedSec: 120, burySec: 20,
   adultSpeed: 2.6, childSpeed: 3.8, elderSpeed: 2.0, carryMult: 0.55, fleeDist: 6, threatDist: 14,
   skillBase: 100, skillBonus: 5, practiceRate: 1,
-  treeMin: 12, cropGrowMin: 5, plantSec: 20, harvestSec: 10, fishSec: 25, fishChance: 0.45, cookSec: 45, truckMin: 40, wallSec: 90, teethSec: 4, ghoulAmmo: 1, truckSpeed: 6, fuelUse: 1.2, truckSeats: 5, formGap: 1.4, buildTime: 1, clearSec: 12, fenceWood: 1, fenceSec: 6, buildDecayDays: 12, buildDecay: 1, fenceDecayDays: 20, fenceDecay: 1, repairPower: 1, carryBase: 6, cacheFind: .25, digSec: 20, deerPop: 9, rabbitPop: 10, birdPop: 12, bearChance: .35, bearHp: 14, bearDmg: 18, bearAggro: .5, animalSpeed: 1, huntYield: 1, butcherSec: 10, eggRate: 1, chickBreed: .3, coopCap: 8, flockKeep: 6, skipIntro: 0, helpBar: 1, funeralSec: 25, scavSec: 30, lootMult: 1, npcRestock: 1, cityGhoulMin: 3, treeRegrowDays: 20,
+  treeMin: 12, cropGrowMin: 5, plantSec: 20, harvestSec: 10, fishSec: 25, fishChance: 0.45, cookSec: 45, truckMin: 40, wallSec: 90, teethSec: 4, ghoulAmmo: 1, truckSpeed: 6, fuelUse: 1.2, seaSwell: 1, boatSpeed: 11, truckSeats: 5, formGap: 1.4, buildTime: 1, clearSec: 12, fenceWood: 1, fenceSec: 6, buildDecayDays: 12, buildDecay: 1, fenceDecayDays: 20, fenceDecay: 1, repairPower: 1, carryBase: 6, cacheFind: .25, digSec: 20, deerPop: 9, rabbitPop: 10, birdPop: 12, bearChance: .35, bearHp: 14, bearDmg: 18, bearAggro: .5, animalSpeed: 1, huntYield: 1, butcherSec: 10, eggRate: 1, chickBreed: .3, coopCap: 8, flockKeep: 6, skipIntro: 0, helpBar: 1, funeralSec: 25, scavSec: 30, lootMult: 1, npcRestock: 1, cityGhoulMin: 3, treeRegrowDays: 20,
   ghoulMin: 4, packMin: 2, packMax: 4, redChance: 0.2, blackChance: 0.05, ghoulSpeed: 1.15, ghoulDetect: 9,
   hpGray: 3, hpRed: 6, hpBlack: 12, dmgGray: 7, dmgRed: 12, dmgBlack: 20, meleeDmg: 1,
 };
@@ -255,7 +255,7 @@ const CFG_META = [
   ['huntYield', 'Meat per animal', '×', 0.25, 4, 0.25], ['butcherSec', 'Butcher a carcass', 's', 2, 60, 1],
   ['eggRate', 'Eggs per hen per day', '', 0, 4, 0.25], ['chickBreed', 'Chance a chick hatches each day', '', 0, 1, 0.05], ['coopCap', 'Chickens per coop', '', 2, 30, 1], ['flockKeep', 'Flock size kept (extras are butchered)', '', 2, 30, 1],
   ['#', 'Vehicles and groups'],
-  ['truckSpeed', 'Truck speed', 'tiles/s', 1, 20, 0.5], ['fuelUse', 'Fuel used per tile driven', '% tank', 0, 10, 0.1], ['truckSeats', 'Truck seats (driver included)', '', 1, 8, 1], ['formGap', 'Formation spacing', 'tiles', 0.6, 4, 0.1],
+  ['truckSpeed', 'Truck speed', 'tiles/s', 1, 20, 0.5], ['fuelUse', 'Fuel used per tile driven', '% tank', 0, 10, 0.1], ['truckSeats', 'Truck seats (driver included)', '', 1, 8, 1], ['boatSpeed', 'Boat top speed', 'tiles/s', 4, 30, 1], ['seaSwell', 'Ocean swell size', '×', 0, 3, 0.1], ['formGap', 'Formation spacing', 'tiles', 0.6, 4, 0.1],
   ['#', 'Buildings and fences'],
   ['buildTime', 'Construction time', '×', 0.1, 5, 0.1], ['clearSec', 'Clear one tree from a site', 's', 1, 120, 1], ['fenceWood', 'Wood per fence section', '', 0, 5, 1], ['fenceSec', 'Build one fence section', 's', 1, 60, 1],
   ['buildDecayDays', 'Days per stage of building decay', 'days', 1, 60, 1], ['buildDecay', 'Building deterioration speed', '×', 0, 5, 0.25], ['fenceDecayDays', 'Days until a fence section fails', 'days', 1, 120, 1], ['fenceDecay', 'Fence deterioration speed', '×', 0, 5, 0.25], ['repairPower', 'Repair effectiveness', '×', 0.25, 5, 0.25],
@@ -8880,6 +8880,7 @@ let fsTried = false;
 cv.addEventListener('pointerdown', e => {
   if (!fsTried && TOUCH()) { fsTried = true; try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (er) {} }
   if (TOUCH() && !cine && !shoot && started && !anyOverlay()) { const p0 = toNative(e); for (let i = 0; i < TBTN.length; i++) if (inBox(p0, tbtnBox(i))) { dispatchEvent(new KeyboardEvent('keydown', { key: TBTN[i][0] })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { key: TBTN[i][0] })), 30); return; } }
+  if (SEA.on) { auInit(); const p = toNative(e); if (anyOverlay()) return; if (seaPointer(e, p)) return; if (p[0] < VX || p[1] >= VH) return; try { window.focus(); } catch (er) {} e.preventDefault(); { joy.on = true; joy.moved = false; joy.t0 = performance.now(); joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; const j = $('#joy'); j.style.display = 'block'; j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.firstChild.style.transform = ''; try { cv.setPointerCapture(e.pointerId); } catch (er) {} } return; }
   auInit(); if (cine2) { cine2Unhold(); return; } if (cine) { if (cine.mute) { unmuteCine(); return; } endCinematic(true); return; } if (anyOverlay()) return; const p = toNative(e); if (started && logoC && p[1] >= VH && p[0] >= 2 && p[0] < 2 + logoC.width && p[1] < VH + 72) { devToggle(); return; } if (DEV.on && started && p[0] >= 46 && p[0] <= 60 && p[1] >= 352 && p[1] <= 367) { devTide(); return; } if (DEV.on && started && (e.ctrlKey || e.altKey || e.metaKey) && p[0] >= VX && p[1] < VH) { const [tx, ty] = worldTileAt(p); devJump(tx + .5, ty + .5); return; } if (p4Pointer(p, e)) return;
   if (CFG.helpBar && inBox(p, HELP_BAR())) { openHelp(); return; }
   if (p[0] < VX && p[1] < VH) { { const ros = roster(); for (let k = 0; k < ros.length; k++) if (inBox(p, SLOT(k))) { if ((groupMode || e.shiftKey) && ros[k] !== sel) { if (groupSel.has(ros[k])) groupSel.delete(ros[k]); else groupSel.add(ros[k]); } else select(ros[k]); return; } }
@@ -8904,7 +8905,7 @@ cv.addEventListener('pointermove', e => {
   if (!joy.on || e.pointerId !== joy.id) return; let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), R = 50;
   if (d > 6) joy.moved = true; if (d > R) { dx = dx / d * R; dy = dy / d * R; } joy.dx = d > 6 ? dx / R : 0; joy.dy = d > 6 ? dy / R : 0; $('#joy').firstChild.style.transform = `translate(${dx}px,${dy}px)`;
 });
-const endJoy = e => { if (e.pointerId !== joy.id) return; if (!joy.moved && performance.now() - joy.t0 < 300) tapSelect(toNative(e), e); joy.on = false; joy.dx = joy.dy = 0; joy.id = null; $('#joy').style.display = 'none'; };
+const endJoy = e => { if (e.pointerId !== joy.id) return; if (!SEA.on && !joy.moved && performance.now() - joy.t0 < 300) tapSelect(toNative(e), e); joy.on = false; joy.dx = joy.dy = 0; joy.id = null; $('#joy').style.display = 'none'; };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 function tapSelect(p, ev) { const wx = (p[0] - VX) / p20Zoom() - VW / 2 / p20Zoom() + cam.x, wy = (p[1] - VY) / p20Zoom() - VH / 2 / p20Zoom() + cam.y; let best = -1, bd = 14; fam.forEach((c, i) => { const [sx, sy] = proj(c.x, c.y); const d = Math.hypot(sx - wx, sy - 11 - wy); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === sel) { p4SelfMenu(ev); return; } const o = fam[best]; if (p4Mark(o) && fam[sel].state === 'ok' && o.state === 'ok') { showActMenu(ev, [[`Talk to ${who(o)}`, () => goDo(fam[sel], o.x, o.y, 1.4, cc => p4Talk(cc, o), `walking over to ${who(o)}`)], [`Switch to ${who(o)}`, () => select(best)]], who(o)); return; } select(best); closeActMenu(); return; } openActMenu(p, wx, wy, ev); }
 /* ---- click anything: a menu of what the selected person can do with it ---- */
@@ -8936,7 +8937,7 @@ function openActMenu(p, wx, wy, ev) {
   if (!bd && ti[0] >= CABIN.x0 && ti[0] < CABIN.x1 && ti[1] >= CABIN.y0 && ti[1] < CABIN.y1 + 1) { if (cabinFix.pct < 100) opts.push([`Repair the house (${Math.floor(cabinFix.pct)}%)`, () => { c.task = 'maint'; c.maintTarget = null; c.job = null; toast(`${who(c)} will fix up the house`); }]); opts.push(['Inspect', () => toast(`The family's house, ${Math.floor(cabinFix.pct)}% restored. ${cabinFix.pct < 40 ? 'Rust everywhere, grime on the boards.' : cabinFix.pct < 100 ? 'Cleaner every week.' : 'It looks new.'}`, 6)]); }
   const hs = houses.find(h => ti[0] >= h.x0 - .5 && ti[0] < h.x0 + h.w + .5 && ti[1] >= h.y0 - .5 && ti[1] < h.y0 + h.d + 1.5);
   if (hs && !hs.npc) { if (!hs.searched) opts.push([`Search ${hs.addr}`, () => goDo(c, hs.door[0] + .5, hs.door[1] + .5, 1.2, cc => { cc.idleT = 1; }, `searching ${hs.addr}`)]); }
-  if (DOCK.obj && near(DOCK.x + .5, (DOCK.y0 + DOCK.y1) / 2, 4)) { if (!DOCK.fixed) opts.push(['Repair the dock', () => goDo(c, DOCK.x + .5, DOCK.y0 + .2, 1.2, cc => { cc.idleT = 1; }, 'repairing the dock')]); else if (BOAT.state === 'wreck') opts.push(['Patch the boat', () => goDo(c, BOAT.x - .2, BOAT.y + 1.5, 1.4, cc => { cc.idleT = 1; }, 'patching the boat')]); }
+  if (DOCK.obj && near(DOCK.x + .5, (DOCK.y0 + DOCK.y1) / 2, 4)) { if (!DOCK.fixed) opts.push(['Repair the dock', () => goDo(c, DOCK.x + .5, DOCK.y0 + .2, 1.2, cc => { cc.idleT = 1; }, 'repairing the dock')]); else if (BOAT.state === 'wreck') opts.push(['Patch the boat', () => goDo(c, BOAT.x - .2, BOAT.y + 1.5, 1.4, cc => { cc.idleT = 1; }, 'patching the boat')]); else opts.push(['Take the boat out to sea', () => goDo(c, DOCK.x + .5, DOCK.y0 + 1.2, 1.6, cc => seaLaunch(cc), 'heading down to the boat')]); }
   const tr = trees.find(t => t.state === 'stand' && near(t.x, t.y, .9)); if (tr && !opts.length) opts.push([`Chop down the ${tr.kindName.toLowerCase()}`, () => goDo(c, tr.x, tr.y, 1.3, cc => { cc.task = 'wood'; cc.idleT = 1; }, 'cutting wood')]);
   const ins = allInspect().filter(I => near(I.x, I.y, I.r + .6)).sort((a, b) => Math.hypot(ux - a.x, uy - a.y) - Math.hypot(ux - b.x, uy - b.y))[0];
   if (ins) opts.push([`Inspect: ${ins.name.toLowerCase()}`, () => goDo(c, ins.x, ins.y, ins.r + .4, cc => inspectText(cc, ins), 'going to take a look')]);
@@ -8957,6 +8958,7 @@ addEventListener('keydown', e => {
   if (cine2) { if (cine2.hold) { cine2Unhold(); e.preventDefault(); return; } if (k === 'escape' || k === 'enter') { endCine2(true); e.preventDefault(); } return; }
   if (cine) { if (cine.mute && k !== 'escape') { auInit(); unmuteCine(); e.preventDefault(); return; } if (k === 'escape' || k === 'enter' || k === ' ') { endCinematic(true); e.preventDefault(); } return; }
   if (!$('#ovName').hidden || !$('#ovTitle').hidden) return;
+  if (SEA.on) { seaKey(e, k); return; }
   if ((e.key === '`' || e.key === 'F8') && started) { devToggle(); e.preventDefault(); return; }
   if (p4Key(e, k)) return;
   if (!$('#ovTrade').hidden) { if (k === 'escape' || k === 'enter') closeTrade(); return; }
@@ -8975,7 +8977,7 @@ addEventListener('keydown', e => {
   if (k === 'h') { openHelp(); return; }
   if (k === 'g') { openGear(); return; }
   if (k === 'b') { openBuildMenu(); return; }
-  if (k === 'e') { const c = fam[sel]; if (c.inVeh && veh.driver === c) exitVeh(); else if (nearVeh(c) && able(c)) enterVeh(c); return; }
+  if (k === 'e') { const c = fam[sel]; if (c.inVeh && veh.driver === c) exitVeh(); else if (nearVeh(c) && able(c)) enterVeh(c); else if (seaNearBoat(c)) seaLaunch(c); return; }
   if (k === 'r') { formation = (formation + 1) % FORMS.length; toast(`Formation: ${FORMS[formation].toLowerCase()}`); return; }
   keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault();
 });
@@ -9050,6 +9052,7 @@ $('#btnDecay').onclick = () => { for (const b of builds) if (b.done) setPct(b, b
 $('#btnFinish').onclick = () => { for (const b of builds) if (!b.done) { b.wood = b.D.wood; b.scrap = b.D.scrap; finishBuild(b); } for (const f of fenceList) if (!f.built) { f.built = true; f.hp = 1; if (!f.gate) setBlk(f.x, f.y, 1); } for (const f of fenceList) f.s = fenceSprite(f); closeSettings(); };
 $('#btnCaches').onclick = () => { for (const k of caches) k.known = true; toast('All caches are marked on the ground'); closeSettings(); };
 $('#btnCine').onclick = () => { closeSettings(); startCinematic(); };
+$('#btnSea').onclick = () => { if (!DOCK.fixed) DOCK.fixed = true; if (BOAT.state === 'wreck') BOAT.state = 'hull'; applyCoast(); closeSettings(); seaLaunch(selC()); };
 $('#btnTown').onclick = () => { const c = selC(); if (c.state === 'ok' && !c.carriedBy) { if (c.bed) leaveBed(c); c.x = MAIN_X + 1; c.y = HWY.y0 - .5; c.path = null; snapCam(); } closeSettings(); };
 $('#btnRestock').onclick = () => { for (const h of houses) { h.searched = false; h.work = 0; h.seed = Math.random() * 1e6 | 0; } toast('Oldport houses have loot again'); closeSettings(); };
 $('#btnBow').onclick = () => { stock.bows += 2; stock.arrows += 20; toast('Two bows and 20 arrows are at the supply tarp'); closeSettings(); };
@@ -9091,7 +9094,7 @@ $('#btnBegin').onclick = begin; $('#surname').addEventListener('keydown', e => {
 function saveWorld() {
   if (!started) return;
   SAVE.world = { v: 1, p4: p4Save(), day, dayT, gameT, season: SEASON, weather: { type: WTH.type, left: WTH.left, rain: WTH.rain, fog: WTH.fog, snow: WTH.snow, cloud: WTH.cloud, sun: WTH.sun, storm: WTH.storm }, stock: { ...stock }, truck: { ...truck }, spare: spareWeapons.map(w => ({ ...w })),
-    coast: { dock: DOCK.fixed, boat: BOAT.state },
+    coast: { dock: DOCK.fixed, boat: BOAT.state, fuel: BOAT.fuel },
     dogs: dogs.map(d => ({ id: d.id, friend: d.friend, state: d.state, chain: d.chain })), clanGone: !!CLAN.gone,
     searched: houses.filter(h => h.searched).map(h => h.id), npcStock: { ...npcStock }, npcMet, npcs: npcs.map(n => ({ id: n.id, state: n.state, hp: n.hp, x: n.x, y: n.y, ammo: n.weapon ? n.weapon.ammo : 0 })), gone: goneIds.slice(), exNpcs: npcs.filter(n => n.fromFam).map(n => ({ id: n.id, role: n.role, title: n.title, age: n.age, sex: n.sex, job: n.job, look: n.look, def: n.def, weapon: n.weapon, partner: n.partner })),
     album, intro: !!SAVE.introDone, cabinFix: { ...cabinFix }, builds: builds.map(b => ({ id: b.id, d: b.D.id, x: b.x, y: b.y, pct: b.pct, prog: b.prog, wood: b.wood, scrap: b.scrap, done: b.done, cond: b.cond, condT: b.condT })), fences: fenceList.map(f => ({ x: f.x, y: f.y, built: f.built, gate: f.gate, hp: f.hp, broken: f.broken, skipped: f.skipped })), veh: { x: veh.x, y: veh.y, dir: veh.dir, fuel: veh.fuel, cargo: veh.cargo }, formation, caches: caches.map(k => ({ ...k })), chickens: chickens.map(ch => ({ x: ch.x, y: ch.y, age: ch.age })),
@@ -9116,7 +9119,7 @@ function loadWorld() {
   if (w.npcStock) Object.assign(npcStock, w.npcStock); npcMet = !!w.npcMet;
   for (const id of w.gone || []) { const i = fam.findIndex(c => c.id === id); if (i >= 0) fam.splice(i, 1); goneIds.push(id); }
   for (const e of w.exNpcs || []) if (!npcs.some(q => q.id === e.id)) npcs.push({ ...e, npc: true, fromFam: true, torch: { charge: 1 }, practice: {}, carry: { wood: 0, veg: 0, fish: 0, scrap: 0, ammo: 0, teeth: 0 }, x: 44, y: 5, hp: 100, state: 'ok', pose: 'idle', anim: 0, fx: 1, back: false, path: null, pathKey: '', pi: 0, repath: 0, cool: 0, aimT: 0, flash: 0, spots: npcs[0] ? npcs[0].spots : null, pt: 0, talkCd: 0, status: '' });
-  if (w.coast) { DOCK.fixed = !!w.coast.dock; BOAT.state = w.coast.boat || 'wreck'; applyCoast(); }
+  if (w.coast) { DOCK.fixed = !!w.coast.dock; BOAT.state = w.coast.boat || 'wreck'; BOAT.fuel = w.coast.fuel === undefined ? 1 : w.coast.fuel; applyCoast(); }
   for (const q of w.dogs || []) { const d = dogs.find(o => o.id === q.id); if (d) Object.assign(d, { friend: q.friend, state: q.state, chain: q.chain }); } if (w.clanGone) CLAN.gone = true;
   for (const d of w.npcs || []) { const n = npcs.find(q => q.id === d.id); if (!n) continue; n.state = d.state; n.hp = d.hp; n.x = d.x; n.y = d.y; if (n.clan && n.x > 100) { n.x = 48.5; n.y = -20.6; } if (n.weapon) n.weapon.ammo = d.ammo; if (n.state === 'dead') n.pose = 'dead'; }
   for (const d of w.chars || []) if (d.born && !byId(d.id)) { const def = { ...d.born, age: d.age, h: 6, pos: [d.x, d.y], weapon: null, skills: {}, born: true }; const c = mkFam(def); fam.push(c); }
@@ -9139,11 +9142,371 @@ addEventListener('pagehide', () => saveWorld());
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
 
 /* ====================================================================
+   THE OPEN SEA
+   Take the patched boat out from the bluff dock and run the coast.
+   The water is a stack of Stokes / Gerstner-style swells rolling in toward the beach: sharp crests, broad
+   troughs. They build the farther out you go and the worse the weather gets, steepen in the shallows and
+   break as surf on the sand. The hull floats on five sample points, so pitch, roll, catching air off a crest
+   and slamming down into the next trough all come out of the water itself.
+   Sea-mode world: tiles, x/y as on land; u = x + y runs down the screen (out to sea), v = x - y runs across it.
+   ==================================================================== */
+const SEA = { on: false, c: null, t: 0, b: null, W: [], buf: null, bx: null, img: null, u32: null, bw: 0, bh: 0, PX: 2, cam: { x: 0, y: 0 }, shake: 0, wake: [], spray: [], au: null, zone: '', state: .8, wind: 1, hintT: 0, wakeT: 0, slamT: 0, pal: null, col: null, ns: null, far: 0 };
+const SEA_SX = 12, SEA_SY = 6, SEA_ZS = 12, SEA_G = 15, SEA_GW = 5;   // px per tile across / down / up, gravity on the boat, gravity for wave speed
+// wavelength (tiles), share of the swell, heading off the main swell (rad), 1 = wind chop
+const SEA_WAVES = [[40, 1, 0, 0], [26, .62, .42, 0], [15, .34, -.6, 0], [7.5, .15, 1.2, 1], [4.2, .08, -1.35, 1]];
+const SEA_LUT = new Float32Array(4096); for (let i = 0; i < 4096; i++) SEA_LUT[i] = Math.cos(i / 4096 * Math.PI * 2);
+const seaCos = a => SEA_LUT[(a * 651.8986469 | 0) & 4095], seaSin = a => SEA_LUT[((a * 651.8986469 | 0) - 1024) & 4095];
+const SEA_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const SEA_STATE = { sunny: .6, overcast: .78, light: .92, heavy: 1.15, storm: 1.75, fog: .5, snow: .85 };
+// the coast: land sits above (smaller u than) this wavy line
+const seaShore = v => -8 + 7 * Math.sin(v * .031) + 3.5 * Math.sin(v * .087 + 1) + 1.5 * Math.sin(v * .23 + 2);
+const SEA_DOCK = (() => { const u0 = seaShore(0); return { u0, u1: u0 + 14, x: (u0 + 14) / 2, y: (u0 + 14) / 2 }; })();
+// how much of the open swell reaches a spot d tiles off the beach: it builds offshore, steepens in the shallows, dies on the sand
+function seaAmp(d) { return (.42 + .58 * clamp(d / 150, 0, 1)) * (d < 16 ? 1 + .6 * (1 - d / 16) : 1) * (d < 3 ? Math.max(0, d / 3) : 1); }
+let SEA_HU = 0, SEA_HV = 0, SEA_PH = 0;
+// water height at (u, v); m scales the swell, mc the chop; with grad, SEA_HU / SEA_HV get the slope
+function seaH(u, v, m, mc, grad) {
+  const Wv = SEA.W; let h = 0, hu = 0, hv = 0;
+  for (let i = 0; i < Wv.length; i++) {
+    const w = Wv[i], A = w.A * (w.chop ? mc : m), kA = Math.min(.42, w.k * A), th = w.ku * u + w.kv * v - w.ph;
+    h += A * (seaCos(th) + .5 * kA * seaCos(2 * th));
+    if (grad) { const dt = -A * (seaSin(th) + kA * seaSin(2 * th)); hu += dt * w.ku; hv += dt * w.kv; }
+    if (i === 0) SEA_PH = th;
+  }
+  SEA_HU = hu; SEA_HV = hv; return h;
+}
+const seaD = (u, v) => (u - seaShore(v)) * .7071;
+// height and slope at a world point (x, y)
+function seaAt(x, y, grad) { const u = x + y, v = x - y, d = seaD(u, v); if (d < 0) { SEA_HU = SEA_HV = 0; return 0; } return seaH(u, v, seaAmp(d), d < 3 ? d / 3 : 1, grad); }
+function seaWaves() {
+  if (!SEA.W.length) SEA.W = SEA_WAVES.map(([L, s, off, chop]) => { const k = 2 * Math.PI / L, a = -2.35619 + off, kx = k * Math.cos(a), ky = k * Math.sin(a); return { k, ku: (kx + ky) / 2, kv: (kx - ky) / 2, om: Math.sqrt(SEA_GW * k), s, chop, A: 0, ph: 0 }; });
+  for (const w of SEA.W) { w.A = w.chop ? w.s * (.45 + .7 * SEA.wind) : w.s * SEA.state; w.ph = w.om * SEA.t; }
+}
+
+/* ---- palettes: day water, storm water, night water; mixed every frame ---- */
+const SEA_PD = ['#0c2238', '#103049', '#163e5a', '#1d4e6b', '#265e7b', '#30708a', '#3f8399', '#5598a9', '#76b0bd', '#9ccad0'];
+const SEA_PS = ['#141d22', '#1a262c', '#213037', '#293b42', '#33474d', '#3e5458', '#4c6264', '#5d7171', '#73837f', '#8b9893'];
+const SEA_PN = ['#03070d', '#050b14', '#07101b', '#0a1522', '#0d1b2a', '#112233', '#16293c', '#1c3146', '#243b52', '#2e4660'];
+const SEA_LAND = { sand: ['#8a7a5c', '#a39270', '#bba985'], wet: ['#5e5440', '#6e6249'], grass: ['#1f2c1a', '#2a3a20', '#364a28'], foam: ['#b8d2d6', '#e6f1ee'] };
+const seaRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const seaPack = (r, g, b) => (255 << 24) | (clamp(b | 0, 0, 255) << 16) | (clamp(g | 0, 0, 255) << 8) | clamp(r | 0, 0, 255);
+function seaPalette() {
+  const st = clamp(WTH.storm * .8 + WTH.cloud * .35 + WTH.rain * .15, 0, 1), dk = clamp(darkness(), 0, 1), fl = WTH.flash * .6, fog = clamp(WTH.fog * .5, 0, .5);
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), shade = rgb => { let c = mix(rgb, [150, 158, 162], fog); c = c.map(v => v * (1 - dk * .82)); return mix(c, [220, 228, 255], fl); };
+  const water = SEA_PD.map((h, i) => shade(mix(seaRGB(h), seaRGB(SEA_PS[i]), st)).map((v, j) => dk > .4 ? v * .4 + seaRGB(SEA_PN[i])[j] * .6 * dk : v));
+  const pk = rgb => seaPack(rgb[0], rgb[1], rgb[2]), land = {}; for (const k in SEA_LAND) land[k] = SEA_LAND[k].map(h => pk(shade(seaRGB(h))));
+  land.foam = SEA_LAND.foam.map(h => pk(shade(seaRGB(h)).map(v => Math.max(v, 30)))); SEA.pal = { water: water.map(pk), ...land, foamCss: SEA_LAND.foam.map(h => { const c = shade(seaRGB(h)); return `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; }), dk };
+}
+// 64×64 tiling value noise for foam streaks and the land texture
+function seaNoise() { const n = new Float32Array(4096), r = new Float32Array(256); for (let i = 0; i < 256; i++) r[i] = hash(i & 15, i >> 4, 77) ; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const fx = x / 4, fy = y / 4, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, s = t => t * t * (3 - 2 * t), R = (a, b) => r[(a & 15) + (b & 15) * 16]; const a = R(ix, iy), b = R(ix + 1, iy), c = R(ix, iy + 1), d = R(ix + 1, iy + 1); n[y * 64 + x] = lerp(lerp(a, b, s(tx)), lerp(c, d, s(tx)), s(ty)) * .7 + hash(x, y, 78) * .3; } return n; }
+
+/* ---- getting in and out ---- */
+function seaCan(c) { return !!(c && c.state === 'ok' && !c.carriedBy && !c.carrying && c.age >= 10 && DOCK.fixed && BOAT.state !== 'wreck'); }
+function seaLaunch(c) {
+  if (!seaCan(c)) { toast(BOAT.state === 'wreck' ? 'The boat at the bluff is still a wreck. Patch her hull first.' : 'Somebody grown has to take the boat out.', 5); return false; }
+  if (BOAT.fuel === undefined) BOAT.fuel = 1;
+  if (BOAT.fuel <= .02) { if ((stock.gas || 0) < 1) { toast('The outboard\'s tank is dry and there\'s no gas can to fill it. She\'ll only row.', 6); } else { stock.gas -= 1; BOAT.fuel = 1; toast('Poured a can of gas into the outboard', 4); } }
+  if (c.inVeh && veh.driver === c) exitVeh(); if (c.bed) leaveBed(c);
+  c.moveTo = null; c.path = null; c.job = null; c.pendingAct = null;
+  try { window.focus(); } catch (e) {} SEA.on = true; SEA.c = c; SEA.t = 0; SEA.wake = []; SEA.spray = []; SEA.shake = 0; SEA.hintT = 9; SEA.zone = ''; SEA.far = 0;
+  SEA.state = (SEA_STATE[WTH.type] || .8) * CFG.seaSwell; SEA.wind = .5 + WTH.rain * .4 + WTH.storm;
+  const u = SEA_DOCK.u0 + 10.5, v = 2.3;
+  SEA.b = { x: (u + v) / 2, y: (u - v) / 2, z: 0, vx: 0, vy: 0, vz: 0, hd: Math.PI / 4, yaw: 0, pitch: 0, pv: 0, roll: 0, rv: 0, air: false, airT: 0, thr: 0, rpm: .15, hw: 0 };
+  seaWaves(); SEA.b.z = SEA.b.hw = seaAt(SEA.b.x, SEA.b.y);
+  if (!SEA.ns) SEA.ns = seaNoise();
+  seaCamSnap(); seaAudio(true);
+  c.status = 'At sea'; toast(`${who(c)} casts off from the bluff dock`, 4); sfx('engine');
+  joy.on = false; joy.dx = joy.dy = 0; return true;
+}
+function seaLeave() {
+  const c = SEA.c; SEA.on = false; seaAudio(false); SEA.c = null; SEA.wake = []; SEA.spray = [];
+  if (c) { c.x = DOCK.x + .5; c.y = DOCK.y0 + .3; c.path = null; c.moveTo = null; c.status = 'Back on dry land'; c.lastLand = [c.x, c.y]; }
+  joy.on = false; joy.dx = joy.dy = 0; keys.clear(); snapCam();
+  toast(BOAT.fuel > .02 ? `Tied up at the dock · ${Math.round(BOAT.fuel * 100)}% fuel in the outboard` : 'Tied up at the dock with an empty tank', 5);
+  try { saveWorld(); } catch (e) {}
+}
+const seaNearBoat = c => seaCan(c) && !c.inVeh && Math.hypot(c.x - (DOCK.x + .5), c.y - (BOAT.y + 1)) < 3.2;
+const seaAtDock = () => { const b = SEA.b; if (!b) return false; const u = b.x + b.y, v = b.x - b.y; return Math.abs(v) < 4.5 && u > SEA_DOCK.u0 + 1 && u < SEA_DOCK.u1 + 3 && Math.hypot(b.vx, b.vy) < 5; };
+function seaKey(e, k) {
+  if (k === 'escape') { if (!$('#ovSet').hidden) closeSettings(); else openSettings(); e.preventDefault(); return; }
+  if (anyOverlay()) return;
+  if (k === 'e' || k === 'enter') { if (seaAtDock()) seaLeave(); else toast('Bring her in slow alongside the dock to tie up (the arrow points home)', 4); return; }
+  if (k === 'p') { paused = !paused; return; }
+  keys.add(k); if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+}
+const SEA_BTN = () => ({ x: VX + VW - 84, y: VY + VH - 40, w: 78, h: 32 });
+function seaPointer(e, p) { if (seaAtDock() && inBox(p, SEA_BTN())) { seaLeave(); return true; } return false; }
+
+/* ---- the boat ---- */
+function seaStep(dt) {
+  if (paused || anyOverlay()) return;
+  const b = SEA.b, c = SEA.c; SEA.t += dt;
+  updateWeather(dt * CFG.speed, dt);
+  const tgt = (SEA_STATE[WTH.type] || .8) * CFG.seaSwell; SEA.state += (tgt - SEA.state) * (1 - Math.exp(-dt * .05));
+  SEA.wind += ((.5 + WTH.rain * .4 + WTH.storm) - SEA.wind) * (1 - Math.exp(-dt * .08));
+  seaWaves();
+  for (const t of toasts) t.t -= dt; while (toasts.length && toasts[0].t <= 0) toasts.shift();
+  const inp = inputDir(), boost = keys.has('shift') || keys.has(' '), maxV = CFG.boatSpeed * (boost ? 1.3 : 1) * (BOAT.fuel > .02 ? 1 : .16);
+  const ch = Math.cos(b.hd), sh = Math.sin(b.hd), L = 2.9, B = 1;
+  // the five floats: bow, stern, port, starboard and the middle
+  const hB = seaAt(b.x + ch * L, b.y + sh * L), hS = seaAt(b.x - ch * L, b.y - sh * L), hP = seaAt(b.x + sh * B, b.y - ch * B), hR = seaAt(b.x - sh * B, b.y + ch * B), hM = seaAt(b.x, b.y, true);
+  const gx = SEA_HU + SEA_HV, gy = SEA_HU - SEA_HV;        // slope in x / y
+  const hw = (hB + hS + hP + hR + hM * 2) / 6, dhw = (hw - b.hw) / Math.max(dt, 1e-3); b.hw = hw;
+  const wasAir = b.air; b.air = b.z > hw + .2;
+  // steering: point the stick where you want to go; the boat turns toward it, and needs way on to turn well
+  let thr = 0;
+  if (inp.m > .12) {
+    const a = inp.x / 16, bb = inp.y / 8; let wx = (a + bb) / 2, wy = (bb - a) / 2; const l = Math.hypot(wx, wy) || 1; wx /= l; wy /= l;
+    let dA = Math.atan2(wy, wx) - b.hd; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
+    const spd = Math.hypot(b.vx, b.vy), rate = (b.air ? .15 : 1) * 2.1 * (.35 + .65 * Math.min(1, spd / 5));
+    const turn = clamp(dA, -rate * dt, rate * dt); b.hd += turn; b.yaw = turn / Math.max(dt, 1e-3);
+    thr = inp.m * (Math.abs(dA) > 2 ? .3 : 1);
+  } else b.yaw *= .8;
+  b.thr += (thr - b.thr) * (1 - Math.exp(-dt * 3));
+  const fx = Math.cos(b.hd), fy = Math.sin(b.hd); let fwd = b.vx * fx + b.vy * fy, lat = -b.vx * fy + b.vy * fx;
+  if (!b.air) {
+    const k = 1.4 / Math.max(1, maxV); fwd += (b.thr * maxV * 1.4 - k * fwd * Math.abs(fwd) - fwd * .15) * dt;
+    lat *= Math.exp(-dt * 3.2);
+    b.vx = fwd * fx - lat * fy; b.vy = fwd * fy + lat * fx;
+    b.vx -= gx * 7 * dt; b.vy -= gy * 7 * dt;             // surfing: the water slope pulls her downhill
+  } else { b.vx *= Math.exp(-dt * .05); b.vy *= Math.exp(-dt * .05); }
+  if (BOAT.fuel > 0 && b.thr > .05) BOAT.fuel = Math.max(0, BOAT.fuel - dt * b.thr * (boost ? 1.8 : 1) / 260);
+  if (BOAT.fuel <= 0 && !SEA.dryTold) { SEA.dryTold = 1; toast('The outboard coughs and dies. Out of gas. She\'ll only row now.', 6); }
+  // buoyancy: a spring on the water height, gravity when she leaves it
+  const sub = hw - b.z; let az = -SEA_G; if (sub > -.2) az += 70 * Math.max(0, sub + .2) - 9 * (b.vz - dhw);
+  b.vz += az * dt; b.z += b.vz * dt;
+  if (b.air) b.airT += dt;
+  if (wasAir && !b.air) { const rel = b.vz - dhw, hit = clamp((-rel - 1.5) / 7, 0, 1); if (b.airT > .18 || hit > .15) seaSlam(hit, b); b.airT = 0; }
+  // pitch and roll follow the floats; at speed the bow lifts onto the plane; in the air the nose slowly drops
+  const sp = Math.hypot(b.vx, b.vy), plane = clamp(sp / Math.max(1, CFG.boatSpeed), 0, 1);
+  const tp = b.air ? b.pitch - .5 * dt : Math.atan2(hB - hS, 2 * L) * 1.4 + .16 * plane * (1 - plane * .5);
+  const tr = b.air ? b.roll : Math.atan2(hR - hP, 2 * B) * .9 - clamp(b.yaw * plane * .22, -.35, .35);
+  b.pv += ((tp - b.pitch) * 30 - b.pv * 5.5) * dt; b.pitch += b.pv * dt; b.rv += ((tr - b.roll) * 24 - b.rv * 5) * dt; b.roll += b.rv * dt;
+  b.pitch = clamp(b.pitch, -.7, .7); b.roll = clamp(b.roll, -.6, .6);
+  // run aground: bounce off the beach
+  const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt, dN = seaD(nx + ny, nx - ny);
+  if (dN < 1.2) { const n = [-.7071, -.7071]; const vn = b.vx * n[0] + b.vy * n[1]; if (vn < 0) { b.vx -= 1.6 * vn * n[0]; b.vy -= 1.6 * vn * n[1]; } if (Math.abs(vn) > 3) { SEA.shake = Math.max(SEA.shake, .6); sfx('thud'); toast('Sand under the hull! Back off the beach.', 2.5); } b.vx *= .5; b.vy *= .5; b.x += .7071 * .3; b.y += .7071 * .3; }
+  else { b.x = nx; b.y = ny; }
+  // the dock's pilings
+  { const u = b.x + b.y, v = b.x - b.y; if (u > SEA_DOCK.u0 - 1 && u < SEA_DOCK.u1 + .8 && Math.abs(v) < 1.9) { const pushV = v >= 0 ? 1 : -1; b.x += pushV * .08; b.y -= pushV * .08; const vv = (b.vx - b.vy) / 2; if (vv * pushV < 0) { b.vx -= vv; b.vy += vv; } } }
+  // wake and spray
+  SEA.wakeT -= dt; if (!b.air && sp > 1.2 && SEA.wakeT <= 0) { SEA.wakeT = .045; SEA.wake.push({ x: b.x - fx * L * .95, y: b.y - fy * L * .95, px: -fy, py: fx, t: 0, s: sp, id: SEA.wid = (SEA.wid || 0) + 1 }); if (SEA.wake.length > 160) SEA.wake.shift(); }
+  for (const w of SEA.wake) w.t += dt; while (SEA.wake.length && SEA.wake[0].t > 4) SEA.wake.shift();
+  if (!b.air && sp > 4 && Math.random() < dt * sp * (1.2 + Math.max(0, -b.pv) * 2)) for (let k = 0; k < 2; k++) { const sd = k ? 1 : -1; SEA.spray.push({ x: b.x + fx * L * .55 + (-fy) * sd * .9, y: b.y + fy * L * .55 + fx * sd * .9, z: b.z + .2, vx: b.vx * .4 - fy * sd * (2 + Math.random() * 2), vy: b.vy * .4 + fx * sd * (2 + Math.random() * 2), vz: 1.5 + Math.random() * 2.5 * plane, life: 1.2 }); }
+  for (let i = SEA.spray.length - 1; i >= 0; i--) { const p = SEA.spray[i]; p.life -= dt; p.vz -= SEA_G * 1.3 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.life <= 0 || (p.vz < 0 && p.z < seaAt(p.x, p.y))) SEA.spray.splice(i, 1); }
+  if (SEA.spray.length > 400) SEA.spray.splice(0, SEA.spray.length - 400);
+  SEA.shake = Math.max(0, SEA.shake - dt * 1.8);
+  // where are we
+  const d = seaD(b.x + b.y, b.x - b.y), zone = d < 45 ? 'THE COVE' : d < 160 ? 'OFF THE BLUFF' : 'THE OPEN PACIFIC';
+  if (zone !== SEA.zone) { if (SEA.zone) toast(zone === 'THE OPEN PACIFIC' ? 'Open water. No land ahead for five thousand miles. The swell is building.' : zone === 'OFF THE BLUFF' ? (SEA.zone === 'THE COVE' ? 'Past the point. The swell starts to lift her.' : 'The coast is close again.') : 'Back inside the cove', 5); SEA.zone = zone; }
+  SEA.far = Math.max(SEA.far, d);
+  if (c) { c.status = `At sea · ${zone.toLowerCase()} · fuel ${Math.round(BOAT.fuel * 100)}%`; practice(c, 'driving', dt * .2); }
+  if (SEA.hintT > 0) SEA.hintT -= dt;
+  seaAudioStep(dt, sp, plane);
+  seaCamStep(dt);
+}
+function seaSlam(hit, b) {
+  SEA.shake = Math.max(SEA.shake, .25 + hit * .9); sfx('thud'); sfx('splash');
+  const sp = Math.hypot(b.vx, b.vy); b.vx *= 1 - .18 * hit; b.vy *= 1 - .18 * hit; b.pv -= hit * 2.5;
+  const n = 14 + hit * 40 | 0; for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 3 * (.5 + hit); SEA.spray.push({ x: b.x + Math.cos(b.hd) * (Math.random() * 3 - 1), y: b.y + Math.sin(b.hd) * (Math.random() * 3 - 1), z: b.z + .1, vx: b.vx * .3 + Math.cos(a) * r, vy: b.vy * .3 + Math.sin(a) * r, vz: 2 + Math.random() * (3 + hit * 6), life: 1.6 }); }
+  if (hit > .6 && sp > 8) SEA.bigAir = (SEA.bigAir || 0) + 1;
+}
+
+/* ---- camera, sound ---- */
+function seaScr(x, y, z) { return [(x - y) * SEA_SX, (x + y) * SEA_SY - z * SEA_ZS]; }
+function seaCamSnap() { const b = SEA.b, [sx, sy] = seaScr(b.x, b.y, 0); SEA.cam.x = sx; SEA.cam.y = sy; }
+function seaCamStep(dt) { const b = SEA.b, [sx, sy] = seaScr(b.x + b.vx * .7, b.y + b.vy * .7, 0), k = 1 - Math.exp(-dt * 2.6); SEA.cam.x += (sx - SEA.cam.x) * k; SEA.cam.y += (sy + 10 - SEA.cam.y) * k; }
+function seaAudio(on) {
+  if (!on) { const A = SEA.au; SEA.au = null; if (A) { try { const t = AU.c.currentTime; A.g.gain.setTargetAtTime(0, t, .15); A.ng.gain.setTargetAtTime(0, t, .15); setTimeout(() => { try { A.o1.stop(); A.o2.stop(); A.n.stop(); } catch (e) {} }, 700); } catch (e) {} } return; }
+  if (!AU.c || SEA.au) return;
+  try {
+    const c = AU.c, o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 300; f.Q.value = 2; g.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(g); g.connect(AU.m);
+    const n = c.createBufferSource(); n.buffer = AU.noise; n.loop = true; const nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 600; nf.Q.value = .5; const ng = c.createGain(); ng.gain.value = 0; n.connect(nf); nf.connect(ng); ng.connect(AU.m);
+    o1.start(); o2.start(); n.start(); SEA.au = { o1, o2, f, g, n, nf, ng };
+  } catch (e) { SEA.au = null; }
+}
+function seaAudioStep(dt, sp, plane) {
+  if (!SEA.au && AU.c) seaAudio(true); const A = SEA.au; if (!A) return; const b = SEA.b, t = AU.c.currentTime;
+  const tgt = BOAT.fuel > 0 ? .14 + b.thr * .8 + (b.air ? .35 : 0) : 0; b.rpm += (tgt - b.rpm) * (1 - Math.exp(-dt * (b.air ? 9 : 3)));
+  const fq = 34 + b.rpm * 92;
+  A.o1.frequency.setTargetAtTime(fq, t, .05); A.o2.frequency.setTargetAtTime(fq * .503, t, .05); A.f.frequency.setTargetAtTime(220 + b.rpm * 1500, t, .08);
+  A.g.gain.setTargetAtTime(BOAT.fuel > 0 ? .045 + b.rpm * .1 : 0, t, .1);
+  A.nf.frequency.setTargetAtTime(400 + plane * 900, t, .2); A.ng.gain.setTargetAtTime(b.air ? .02 : .04 + plane * .28 + SEA.wind * .05, t, .12);
+}
+
+/* ---- drawing ---- */
+function seaRender(dt) {
+  VW = W - VX; VH = 405;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const PX = p20Mobile() ? 3 : 2, bw = Math.ceil(VW / PX), bh = Math.ceil(VH / PX);
+  if (!SEA.buf || SEA.bw !== bw || SEA.bh !== bh || SEA.PX !== PX) { SEA.PX = PX; SEA.bw = bw; SEA.bh = bh; SEA.buf = document.createElement('canvas'); SEA.buf.width = bw; SEA.buf.height = bh; SEA.bx = SEA.buf.getContext('2d'); SEA.img = SEA.bx.createImageData(bw, bh); SEA.u32 = new Uint32Array(SEA.img.data.buffer); SEA.col = new Float32Array(bw * 2); }
+  seaPalette();
+  const sh = SEA.shake, shx = sh > 0 ? Math.round((Math.random() - .5) * sh * 8) : 0, shy = sh > 0 ? Math.round((Math.random() - .5) * sh * 6) : 0;
+  const camX = Math.round(SEA.cam.x) + shx, camY = Math.round(SEA.cam.y) + shy, cxp = bw * PX / 2, cyp = bh * PX / 2;
+  seaWaterPass(camX, camY, PX, bw, bh, cxp, cyp);
+  SEA.bx.putImageData(SEA.img, 0, 0);
+  ctx.save(); ctx.beginPath(); ctx.rect(VX, VY, VW, VH); ctx.clip(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(SEA.buf, VX, VY, bw * PX, bh * PX);
+  const S = (x, y, z) => { const [a, b] = seaScr(x, y, z); return [Math.round(VX + cxp + a - camX), Math.round(VY + cyp + b - camY)]; };
+  seaDrawDock(S); seaDrawWake(S, PX); seaDrawBoat(S); seaDrawSpray(S, PX);
+  ctx.restore();
+  drawRain(dt);
+  const fd = clamp(WTH.fog * CFG.fogDensity, 0, 2); if (fd > .01) { ctx.fillStyle = `rgba(150,158,162,${(fd * .22).toFixed(3)})`; ctx.fillRect(VX, VY, VW, VH); }
+  if (vignette) ctx.drawImage(vignette, VX, VY);
+  if (WTH.flash > .01) { ctx.fillStyle = `rgba(232,236,255,${(WTH.flash * .5).toFixed(3)})`; ctx.fillRect(VX, VY, VW, VH); }
+  seaHud(S);
+  drawSidebar(); drawBanner();
+  if (paused && !anyOverlay()) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(VX, VY, VW, VH); T('PAUSED · PRESS P', VX + VW / 2, VH / 2, '#e7dec9', { align: 'center' }); }
+}
+function seaWaterPass(camX, camY, PX, bw, bh, cxp, cyp) {
+  const out = SEA.u32, pal = SEA.pal, wat = pal.water, NP = wat.length, col = SEA.col, ns = SEA.ns, t = SEA.t, st = SEA.state, Wv = SEA.W;
+  let As = 0, Ac = 0; for (const w of Wv) { if (w.chop) Ac += w.A; else As += w.A; } const foamTh = .98 - clamp(SEA.wind - .4, 0, 1.6) * .2;
+  for (let i = 0; i < bw; i++) { const v = (camX + (i + .5) * PX - cxp) / SEA_SX; col[i * 2] = v; col[i * 2 + 1] = seaShore(v); }
+  for (let j = 0; j < bh; j++) {
+    const u0 = (camY + (j + .5) * PX - cyp) / SEA_SY, row = j * bw, by = (j & 3) * 4;
+    for (let i = 0; i < bw; i++) {
+      const v = col[i * 2], su = col[i * 2 + 1], dth = SEA_BAYER[by + (i & 3)], d0 = (u0 - su) * .7071;
+      const nz = ns[((u0 * 2.1 | 0) & 63) * 64 + ((v * 2.1 | 0) & 63)];
+      if (d0 < 0) {   // land: wet sand, dry sand, then the dark woods above the beach
+        let c; if (d0 > -1.4) c = pal.wet[nz + dth > 1 ? 1 : 0]; else if (d0 > -5 - nz * 2) c = pal.sand[Math.min(2, (nz * 2 + dth) | 0)]; else c = pal.grass[Math.min(2, (nz * 2.4 + dth * .8) | 0)];
+        out[row + i] = c; continue;
+      }
+      let m = seaAmp(d0), mc = d0 < 3 ? d0 / 3 : 1;
+      const h1 = seaH(u0, v, m, mc, false), u = u0 + h1 * (SEA_ZS / SEA_SY), d = (u - su) * .7071;
+      if (d < 0) { out[row + i] = pal.wet[0]; continue; }
+      m = seaAmp(d); mc = d < 3 ? d / 3 : 1;
+      const h = seaH(u, v, m, mc, true), hu = SEA_HU, hv = SEA_HV, ph = SEA_PH, Am = As * m + Ac * mc + .04;
+      // light from the upper left, sky in the slopes that face away from us, deep colour in the ones that face us
+      let s = .46 + hu * .95 + hv * .38 + (h / Am) * .16;
+      if (d < 12) s += (1 - d / 12) * .22;                                    // the shallows go green-blue
+      let idx = (s * NP + dth - .5) | 0; idx = idx < 0 ? 0 : idx >= NP ? NP - 1 : idx;
+      let c = wat[idx];
+      // whitecaps on the crests, broken up by streaky noise; more of them as the wind gets up
+      const ns2 = ns[(((u + t * .35) * 1.3 | 0) & 63) * 64 + (((v - t * .1) * 1.3 | 0) & 63)];
+      const fo = h / Am - foamTh + (ns2 - .5) * .45 + (nz - .5) * .2;
+      if (fo > 0) c = pal.foam[fo + dth * .15 > .1 ? 1 : 0];
+      else if (fo > -.05 && dth < .3) c = pal.foam[0];
+      // surf: crest lines marching in through the shallows and breaking into a wash on the sand
+      if (d < 10) {
+        const crest = seaCos(ph), br = .985 - (10 - d) * .006;
+        if (crest > br && d > 1.4 && d < 7.5 && nz + dth * .4 > .5) c = pal.foam[crest > br + .008 ? 1 : 0];
+        const wash = .5 + 1.5 * Math.max(0, seaCos(ph + .9)) * (.55 + .45 * st);
+        if (d < wash) c = pal.foam[d < wash - .6 || nz > .6 ? 1 : 0];
+        else if (d < wash + .5 && dth > .5) c = pal.foam[0];
+      }
+      out[row + i] = c;
+    }
+  }
+}
+function seaDrawDock(S) {
+  const { u0, u1 } = SEA_DOCK, pc = SEA.pal.dk > .5 ? '#2a2218' : '#6a5238', dc = SEA.pal.dk > .5 ? '#3a2e20' : '#8c6c48', pt = (u, v, z) => S((u + v) / 2, (u - v) / 2, z);
+  for (let u = u0 + 2; u <= u1; u += 2.5) for (const v of [-.65, .65]) { const [x0, y0] = pt(u, v, .55), [, y1] = pt(u, v, -.5); ctx.fillStyle = pc; ctx.fillRect(x0 - 1, y0, 3, y1 - y0); }
+  const a = pt(u0 - 1, -.75, .55), b2 = pt(u0 - 1, .75, .55), c = pt(u1, .75, .55), d = pt(u1, -.75, .55);
+  ctx.fillStyle = dc; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b2); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = pc; for (let u = u0; u < u1; u += .6) { const p = pt(u, -.75, .55), q = pt(u, .75, .55); ctx.fillRect(Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.abs(q[0] - p[0]) || 1, 1); }
+  const e0 = pt(u1, -.75, .55), e1 = pt(u1, .75, .55); ctx.fillStyle = '#2c2218'; ctx.fillRect(Math.min(e0[0], e1[0]), e0[1], Math.abs(e1[0] - e0[0]), 2);
+}
+function seaDrawSpray(S, PX) {
+  const F = SEA.pal.foamCss; for (const p of SEA.spray) { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.life > .8 ? F[1] : F[0]; const [sx, sy] = S(p.x, p.y, p.z); ctx.fillRect(sx, sy, PX, PX); }
+  ctx.globalAlpha = 1;
+}
+// a small runabout: V hull, white topsides with a red boot stripe, white deck round a teak floor, console, outboard on the transom
+const SEA_HULL = {
+  G: [[3.1, 0], [2.3, .85], [.9, 1.1], [-2.7, 1.06], [-2.7, -1.06], [.9, -1.1], [2.3, -.85]],   // gunwale, bow first, round by starboard
+  Wl: [[2.6, 0], [1.95, .62], [.7, .9], [-2.7, .9], [-2.7, -.9], [.7, -.9], [1.95, -.62]],      // waterline
+  gz: .95, kz: -.4,
+};
+function seaDrawBoat(S) {
+  const b = SEA.b, c = SEA.c, ch = Math.cos(b.hd), sh = Math.sin(b.hd), cp = Math.cos(b.pitch), sp = Math.sin(b.pitch), cr = Math.cos(b.roll), sr = Math.sin(b.roll);
+  // local (f forward, s to starboard, w up) → world (x, y, z): roll about the keel, pitch about the beam, then heading
+  const W = (f, s, w) => { const s1 = s * cr - w * sr, w1 = s * sr + w * cr; const f2 = f * cp - w1 * sp, w2 = f * sp + w1 * cp; return [b.x + f2 * ch - s1 * sh, b.y + f2 * sh + s1 * ch, b.z + w2 - .15]; };
+  const dk = SEA.pal.dk, lite = [-.45, -.25, .86], dep = P => P.reduce((a, p) => a + p[0] + p[1] + p[2] * .5, 0) / P.length;
+  // one convex solid: faces turned away from the camera (whose direction is (1,1,1) here) are dropped, so the rest never overlap
+  const solid = (faces, ctr) => {
+    const C = W(...ctr), out = [];
+    for (const [pts, rgb, always] of faces) {
+      const P = pts.map(p => W(...p)), e1 = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[1][2] - P[0][2]], e2 = [P[2][0] - P[0][0], P[2][1] - P[0][1], P[2][2] - P[0][2]];
+      let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(...n) || 1; n = n.map(q => q / nl);
+      const m = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length, a[2] + p[2] / P.length], [0, 0, 0]);
+      if ((m[0] - C[0]) * n[0] + (m[1] - C[1]) * n[1] + (m[2] - C[2]) * n[2] < 0) n = n.map(q => -q);
+      if (n[0] + n[1] + n[2] <= .02 && !always) continue;
+      const k = (.6 + .5 * Math.max(0, n[0] * lite[0] + n[1] * lite[1] + n[2] * lite[2])) * (1 - dk * .78);
+      out.push({ P, col: `rgb(${rgb[0] * k | 0},${rgb[1] * k | 0},${rgb[2] * k | 0})` });
+    }
+    return { dep: dep([C]), faces: out };
+  };
+  const poly = f => { ctx.fillStyle = f.col; ctx.beginPath(); f.P.forEach((p, i) => { const [x, y] = S(...p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.fill(); };
+  const { G, Wl, gz, kz } = SEA_HULL, n = G.length, hull = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, g0 = G[i], g1 = G[j], w0 = Wl[i], w1 = Wl[j];
+    if (i === 3) { hull.push([[[w0[0], w0[1], 0], [g0[0], g0[1], gz], [g1[0], g1[1], gz], [w1[0], w1[1], 0]], [214, 208, 196]]); continue; }   // transom
+    const t = .28, m0 = [w0[0] + (g0[0] - w0[0]) * t, w0[1] + (g0[1] - w0[1]) * t, gz * t], m1 = [w1[0] + (g1[0] - w1[0]) * t, w1[1] + (g1[1] - w1[1]) * t, gz * t];
+    hull.push([[[w0[0], w0[1], 0], [w1[0], w1[1], 0], m1, m0], [158, 42, 34]]);                       // red boot stripe at the waterline
+    hull.push([[m0, m1, [g1[0], g1[1], gz], [g0[0], g0[1], gz]], [232, 228, 218]]);                    // white topsides
+    hull.push([[[w1[0], w1[1], 0], [w0[0], w0[1], 0], [Math.max(-2.7, w0[0] * .95), 0, kz]], [120, 34, 30]]);   // V bottom: shows when she flies nose-up
+  }
+  hull.push([[[-2.7, .9, 0], [-2.7, -.9, 0], [-2.7, 0, kz]], [120, 34, 30]]);
+  hull.push([G.map(([f, s]) => [f, s, gz]), [236, 234, 226]]);                                        // deck
+  const H = solid(hull, [0, 0, gz * .35]);
+  const box = (f0, f1, s0, s1, z0, z1, top, side, front) => solid([
+    [[[f0, s0, z1], [f0, s1, z1], [f1, s1, z1], [f1, s0, z1]], top], [[[f1, s0, z0], [f1, s0, z1], [f1, s1, z1], [f1, s1, z0]], front || side], [[[f0, s0, z0], [f0, s0, z1], [f0, s1, z1], [f0, s1, z0]], side],
+    [[[f0, s0, z0], [f0, s0, z1], [f1, s0, z1], [f1, s0, z0]], side], [[[f0, s1, z0], [f0, s1, z1], [f1, s1, z1], [f1, s1, z0]], side]], [(f0 + f1) / 2, (s0 + s1) / 2, (z0 + z1) / 2]);
+  const items = [
+    box(-.05, .9, -.55, .55, gz, gz + .7, [236, 234, 228], [210, 206, 196], [44, 62, 74]),           // console, windscreen to the front
+    box(-3.25, -2.72, -.28, .28, .05, gz + .8, [38, 38, 42], [28, 28, 32]),                           // outboard leg
+    box(-3.3, -2.68, -.32, .32, gz + .55, gz + 1.05, [196, 46, 38], [160, 36, 30]),                   // its red cowl
+    box(-2.45, -1.6, -.9, .9, gz, gz + .35, [150, 112, 72], [120, 90, 58]),                           // bench at the stern
+    box(1.4, 2.4, -.55, .55, gz, gz + .12, [150, 112, 72], [120, 90, 58]),                            // bow cushion
+  ];
+  // the helmsman stands behind the console
+  const hp = W(-.55, 0, gz), back = ch + sh < 0, [ax] = seaScr(ch, sh, 0);
+  if (c) items.push({ dep: dep([hp]) + .05, fig: true });
+  items.sort((p, q) => p.dep - q.dep);
+  // the teak floor inside the white deck, only when we can see the deck
+  for (const f of H.faces) poly(f);
+  if (H.faces.length && cr * cp > .3) { const fl = [[2.1, 0], [1.8, .6], [.8, .82], [-2.5, .8], [-2.5, -.8], [.8, -.82], [1.8, -.6]].map(([f, s]) => W(f, s, gz + .01)); poly({ P: fl, col: `rgb(${150 * (1 - dk * .78) | 0},${114 * (1 - dk * .78) | 0},${76 * (1 - dk * .78) | 0})` }); }
+  for (const it of items) {
+    if (!it.fig) { for (const f of it.faces) poly(f); continue; }
+    try { const [sx, sy] = S(...hp), img = frameOf(visFor(c), 'idle', 0, back); ctx.save(); if (dk > .3) ctx.filter = `brightness(${(1 - dk * .7).toFixed(2)})`; if (ax < 0) { ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(img, -FX, sy - FY); } else ctx.drawImage(img, sx - FX, sy - FY); ctx.restore(); } catch (e) {}
+  }
+  // running lights after dark: red to port, green to starboard, white on the stern
+  if (dk > .25) { const L = (f, s, w, col) => { const [x, y] = S(...W(f, s, w)); ctx.fillStyle = col; ctx.fillRect(x - 1, y - 1, 2, 2); ctx.globalAlpha = .25; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.globalAlpha = 1; }; L(2.2, -.85, gz + .05, '#ff3a2a'); L(2.2, .85, gz + .05, '#38ff6a'); L(-2.6, 0, gz + 1.3, '#fff6d8'); }
+}
+function seaDrawWake(S, PX) {
+  const F = SEA.pal.foamCss;
+  for (const w of SEA.wake) {
+    const a = 1 - w.t / 4; if (a <= 0) continue; const spread = .6 + w.t * (.9 + w.s * .05), z = seaAt(w.x, w.y), back = w.t * .4;
+    ctx.globalAlpha = a * .8; ctx.fillStyle = F[w.t < 1 ? 1 : 0];
+    for (const sd of [-1, 1]) { const j = (hash(w.id, sd, 5) - .5) * .5; const [sx, sy] = S(w.x + w.px * (spread + j) * sd, w.y + w.py * (spread + j) * sd, z); ctx.fillRect(sx, sy, PX, PX); if (w.t < 2) ctx.fillRect(sx + PX, sy, PX, PX); }
+    if (w.t < 2.2) { ctx.globalAlpha = a * (1 - w.t / 2.2); ctx.fillStyle = F[1]; const r = .25 + w.t * .35; for (let k = 0; k < 3; k++) { const q = (hash(w.id, k, 9) - .5) * 2 * r; const [sx, sy] = S(w.x + w.px * q, w.y + w.py * q, z); ctx.fillRect(sx, sy, PX, PX); } }
+  }
+  ctx.globalAlpha = 1;
+}
+function seaHud(S) {
+  const b = SEA.b, sp = Math.hypot(b.vx, b.vy), kn = Math.round(sp * 2.2), x0 = VX + 6, y0 = VY + 6;
+  ctx.fillStyle = 'rgba(12,11,10,.7)'; ctx.fillRect(x0, y0, 150, 58); ctx.fillStyle = '#e0861f'; ctx.fillRect(x0, y0 + 57, 150, 1);
+  T(SEA.zone || 'THE COVE', x0 + 6, y0 + 5, '#e0861f');
+  const st = SEA.state * (.42 + .58 * clamp(seaD(b.x + b.y, b.x - b.y) / 150, 0, 1)), stName = st < .45 ? 'CALM' : st < .7 ? 'LIGHT SWELL' : st < .95 ? 'CHOPPY' : st < 1.3 ? 'ROUGH' : st < 1.7 ? 'HEAVY SEAS' : 'STORM SEAS';
+  T(`${stName} · ${WX[WTH.type].short}`, x0 + 6, y0 + 17, '#9a917f');
+  T(`${kn} KN${b.air ? ' · AIRBORNE' : ''}`, x0 + 6, y0 + 29, b.air ? '#f2d27a' : '#e7dec9');
+  T('GAS', x0 + 6, y0 + 42, '#9a917f'); ctx.fillStyle = '#2a2622'; ctx.fillRect(x0 + 34, y0 + 43, 108, 6); ctx.fillStyle = BOAT.fuel > .2 ? '#e0861f' : '#c0392b'; ctx.fillRect(x0 + 34, y0 + 43, Math.round(108 * clamp(BOAT.fuel, 0, 1)), 6);
+  // compass: which way is the dock, and how far
+  const du = SEA_DOCK.u1 + 1 - (b.x + b.y), dv = 0 - (b.x - b.y), dist = Math.round(Math.hypot(du, dv) * .7071 * 6);
+  const ex = dv * SEA_SX, ey = du * SEA_SY, el = Math.hypot(ex, ey) || 1, cx = VX + VW - 34, cy = VY + 30;
+  ctx.fillStyle = 'rgba(12,11,10,.7)'; ctx.fillRect(cx - 28, cy - 24, 56, 58);
+  ctx.strokeStyle = '#e0861f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ex / el * 16, cy + ey / el * 16); ctx.stroke(); ctx.fillStyle = '#e7dec9'; ctx.fillRect(cx + Math.round(ex / el * 16) - 2, cy + Math.round(ey / el * 16) - 2, 4, 4);
+  T('DOCK', cx, cy + 10, '#9a917f', { align: 'center' }); T(dist > 999 ? (dist / 1000).toFixed(1) + ' KM' : dist + ' M', cx, cy + 20, '#e7dec9', { align: 'center' });
+  if (seaAtDock()) { const bt = SEA_BTN(); if (TOUCH()) { ctx.fillStyle = 'rgba(12,11,10,.8)'; ctx.fillRect(bt.x, bt.y, bt.w, bt.h); ctx.fillStyle = '#e0861f'; ctx.fillRect(bt.x, bt.y + bt.h - 2, bt.w, 2); T('TIE UP', bt.x + bt.w / 2, bt.y + 12, '#e7dec9', { align: 'center' }); } else T('PRESS E TO TIE UP AT THE DOCK', VX + VW / 2, VY + VH - 22, '#f2d27a', { align: 'center', sh: '#000' }); }
+  else if (SEA.hintT > 0) T(TOUCH() ? 'DRAG TO STEER · PUSH FURTHER FOR MORE THROTTLE' : 'CLICK AND DRAG TO STEER (FURTHER = FASTER) · OR WASD / ARROWS · SHIFT FOR FULL BORE', VX + VW / 2, VY + VH - 22, '#e7dec9', { align: 'center', sh: '#000' });
+  toasts.forEach((t, i) => { const a = clamp(t.t / .4, 0, 1); ctx.globalAlpha = a; const w = textW(t.msg) + 16, x = VX + VW / 2 - w / 2, y = 76 + i * 16; ctx.fillStyle = 'rgba(14,13,12,.82)'; ctx.fillRect(x, y, w, 14); T(t.msg, x + 8, y + 3, '#e7dec9'); ctx.globalAlpha = 1; });
+}
+
+/* ====================================================================
    BOOT
    ==================================================================== */
 let last = performance.now();
 let loopErr = 0;
-function loop(now) { requestAnimationFrame(loop); if (p20Mobile() && now - last < 30) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; saveT += dt; if (saveT > 5) { saveT = 0; try { saveWorld(); } catch (e) {} } try { if (cine2) { cine2Step(dt); if (cine2) { drawCine2(); return; } } p5MomTick(dt); if (!paused) { update(P5.mom ? dt * .4 : dt); if (P4.sleep) for (let k = 0; k < 7 && P4.sleep; k++) update(.1); } p4Cam(); p5MomCam(); p8Cam(); if (cine && !paused) cineUpdate(dt); render(dt); if (!cine) { p8Draw(); p5MomDraw(); p4Overlay(); } if (cine) drawCineOverlay(); else if (shoot) drawShootOverlay(); if (cine2Fade > 0) { cine2Fade -= dt; ctx.fillStyle = `rgba(0,0,0,${clamp(cine2Fade / 1.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); } } catch (e) { if (loopErr++ < 5) console.error(e); p20Err(e); } }
+function loop(now) { requestAnimationFrame(loop); if (p20Mobile() && now - last < 30) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; saveT += dt; if (saveT > 5) { saveT = 0; try { saveWorld(); } catch (e) {} } try { if (cine2) { cine2Step(dt); if (cine2) { drawCine2(); return; } } if (SEA.on) { seaStep(dt); seaRender(dt); return; } p5MomTick(dt); if (!paused) { update(P5.mom ? dt * .4 : dt); if (P4.sleep) for (let k = 0; k < 7 && P4.sleep; k++) update(.1); } p4Cam(); p5MomCam(); p8Cam(); if (cine && !paused) cineUpdate(dt); render(dt); if (!cine) { p8Draw(); p5MomDraw(); p4Overlay(); } if (cine) drawCineOverlay(); else if (shoot) drawShootOverlay(); if (cine2Fade > 0) { cine2Fade -= dt; ctx.fillStyle = `rgba(0,0,0,${clamp(cine2Fade / 1.6, 0, 1)})`; ctx.fillRect(0, 0, W, H); } } catch (e) { if (loopErr++ < 5) console.error(e); p20Err(e); } }
 async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load(F8), document.fonts.load('24px "IM Fell English SC"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   await new Promise(r => setTimeout(r, 20));
